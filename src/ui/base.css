@@ -1,11 +1,15 @@
+/*
+ * The background and neutrals share hue 253, midway between the green used for
+ * gains (140) and a red for losses (7), so both stand out equally against them.
+ */
 :root {
-  --desk: #2f5d50;
+  --desk: #473e65;
   --paper: #fffdf4;
-  --ink: #26312d;
-  --faded: #68736e;
-  --rule: #d5e0dc;
+  --ink: #272334;
+  --faded: #696576;
+  --rule: #dedce5;
   --gain: #1f7a3d;
-  --desk-dark: #1f4238;
+  --desk-dark: #2d2745;
   --highlight: #ffd166;
 }
 

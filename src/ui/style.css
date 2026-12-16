@@ -48,7 +48,8 @@ body {
 }
 
 .card.leaving {
-  animation: leave 600ms ease-in forwards;
+  /* --exit-duration is set by view.ts from the game rules. */
+  animation: leave var(--exit-duration) ease-in forwards;
 }
 
 h1 {

@@ -1,6 +1,14 @@
-// List content. A list can have any number of items: its bonus is its item count.
-const LISTS = [
+export interface ListContent {
+  /** Stable and unique: game state refers to lists by id. */
+  readonly id: string;
+  readonly title: string;
+  /** Any number of items, at least one. */
+  readonly items: readonly string[];
+}
+
+export const LISTS: readonly ListContent[] = [
   {
+    id: "normal-dinner",
     title: "Groceries for a perfectly normal dinner",
     items: [
       "One (1) spaghetto",
@@ -11,6 +19,7 @@ const LISTS = [
     ],
   },
   {
+    id: "moon-base",
     title: "Supplies for my totally legal moon base",
     items: [
       "Moon-rated bubble wrap",
@@ -21,6 +30,7 @@ const LISTS = [
     ],
   },
   {
+    id: "cat-chores",
     title: "Chores, according to the cat",
     items: [
       "Knock the glass off the table",
@@ -31,6 +41,7 @@ const LISTS = [
     ],
   },
   {
+    id: "wizard-hardware",
     title: "Wizard's trip to the hardware store",
     items: [
       "Staff, 6 ft, pre-gnarled",
@@ -41,6 +52,7 @@ const LISTS = [
     ],
   },
   {
+    id: "weekend-1346",
     title: "Things to pack for a weekend in 1346",
     items: [
       "Hand sanitizer. All of it",
@@ -51,6 +63,7 @@ const LISTS = [
     ],
   },
   {
+    id: "dragon-home",
     title: "Dragon's home improvement plan",
     items: [
       "Re-fluff the gold pile",
@@ -61,6 +74,7 @@ const LISTS = [
     ],
   },
   {
+    id: "villain-monday",
     title: "Villain's Monday to-do list",
     items: [
       "Feed the sharks",
@@ -71,6 +85,7 @@ const LISTS = [
     ],
   },
   {
+    id: "goose-shopping",
     title: "Shopping list found inside a goose",
     items: [
       "Bread",
@@ -81,6 +96,7 @@ const LISTS = [
     ],
   },
   {
+    id: "ghost-self-care",
     title: "Ghost's self-care routine",
     items: [
       "Iron the good sheet",
@@ -91,6 +107,7 @@ const LISTS = [
     ],
   },
   {
+    id: "office-party",
     title: "Office party emergency kit",
     items: [
       "Cake shaped like a spreadsheet",

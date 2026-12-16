@@ -1,4 +1,5 @@
 import type { GameState } from "../core/state";
+import { trapFocus } from "./focus-trap";
 import { createListCard, type CheckHandler, type ListCard } from "./list-card";
 
 function getElement(id: string): HTMLElement {
@@ -11,6 +12,7 @@ function getElement(id: string): HTMLElement {
 export function createView(onCheck: CheckHandler): (state: Readonly<GameState>) => void {
   const pointsEl = getElement("points");
   const slotEl = getElement("list-slot");
+  trapFocus(slotEl);
 
   let shownPoints: number | undefined;
   let shownSerial: number | undefined;

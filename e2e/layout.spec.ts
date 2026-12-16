@@ -1,4 +1,4 @@
-import { LISTS } from "../src/content/lists";
+import { LISTS } from "../src/content";
 import { expect, test } from "./game-page";
 
 const VIEWPORTS = {

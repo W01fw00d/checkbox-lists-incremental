@@ -1,4 +1,4 @@
-import { getElement } from "./dom";
+import { getElement } from "../dom";
 import "./navigation.css";
 
 /** Sidebar button id -> id of the view it opens. The first one is shown at the start. */

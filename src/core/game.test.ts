@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { LISTS, type ListContent } from "../content/lists";
-import { UPGRADES, type UpgradeContent } from "../content/upgrades";
+import { LISTS, UPGRADES, type ListContent, type UpgradeContent } from "../content";
 import { Game } from "./game";
 import { LIST_EXIT_MS, upgradeStatus } from "./rules";
 

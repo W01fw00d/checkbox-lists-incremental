@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { UPGRADES } from "../content/upgrades";
+import { UPGRADES } from "../../content";
 import { layoutTree } from "./tree-layout";
 
 it("puts the first upgrade in the center and the rest around it without overlaps", () => {

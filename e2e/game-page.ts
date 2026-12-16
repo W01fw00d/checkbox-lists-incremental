@@ -1,5 +1,5 @@
 import { test as base, expect, type Locator, type Page } from "@playwright/test";
-import { LIST_EXIT_MS } from "../src/core/rules";
+import { LIST_EXIT_MS } from "../src/core";
 
 export class GamePage {
   readonly points: Locator;

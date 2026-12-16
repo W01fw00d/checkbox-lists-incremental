@@ -1,4 +1,4 @@
-import { UPGRADES } from "../src/content/upgrades";
+import { UPGRADES } from "../src/content";
 import { expect, test } from "./game-page";
 
 const ROOT = "A pen that works";

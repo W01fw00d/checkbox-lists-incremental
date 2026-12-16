@@ -1,7 +1,6 @@
-import type { UpgradeContent } from "../content/upgrades";
-import { pointsPerCheck, upgradeStatus, type UpgradeStatus } from "../core/rules";
-import type { GameState } from "../core/state";
-import { formatNumber, getElement } from "./dom";
+import type { UpgradeContent } from "../../content";
+import { pointsPerCheck, upgradeStatus, type GameState, type UpgradeStatus } from "../../core";
+import { formatNumber, getElement } from "../dom";
 import { layoutTree } from "./tree-layout";
 import "./shop.css";
 

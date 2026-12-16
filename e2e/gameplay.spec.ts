@@ -1,5 +1,5 @@
-import { LISTS } from "../src/content/lists";
-import { LIST_EXIT_MS } from "../src/core/rules";
+import { LISTS } from "../src/content";
+import { LIST_EXIT_MS } from "../src/core";
 import { expect, test } from "./game-page";
 
 test("starts at 0 points with an unchecked list that shows its bonus", async ({ game }) => {

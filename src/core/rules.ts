@@ -1,4 +1,4 @@
-import type { UpgradeContent } from "../content/upgrades";
+import type { UpgradeContent } from "../content";
 import type { ActiveList, GameState } from "./state";
 
 /** Points for checking an item before any upgrades. */

@@ -1,5 +1,4 @@
-import { completionBonus, LIST_EXIT_MS } from "../core/rules";
-import type { ActiveList } from "../core/state";
+import { completionBonus, LIST_EXIT_MS, type ActiveList } from "../../core";
 import "./list-card.css";
 
 /** Returns whether the check was accepted. */

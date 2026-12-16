@@ -1,4 +1,4 @@
-import type { UpgradeContent } from "../content/upgrades";
+import type { UpgradeContent } from "../../content";
 
 export interface Position {
   readonly x: number;

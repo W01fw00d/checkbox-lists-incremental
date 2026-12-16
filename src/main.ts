@@ -1,6 +1,5 @@
-import { LISTS } from "./content/lists";
-import { UPGRADES } from "./content/upgrades";
-import { Game } from "./core/game";
+import { LISTS, UPGRADES } from "./content";
+import { Game } from "./core";
 import { startLoop } from "./loop";
 import { createView } from "./ui/view";
 

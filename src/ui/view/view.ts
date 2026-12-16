@@ -1,10 +1,10 @@
-import type { UpgradeContent } from "../content/upgrades";
-import type { GameState } from "../core/state";
-import { formatNumber, getElement } from "./dom";
-import { trapFocus } from "./focus-trap";
-import { createListCard, type CheckHandler, type ListCard } from "./list-card";
-import { setUpNavigation } from "./navigation";
-import { createShop } from "./shop";
+import type { UpgradeContent } from "../../content";
+import type { GameState } from "../../core";
+import { formatNumber, getElement } from "../dom";
+import { trapFocus } from "../focus-trap";
+import { createListCard, type CheckHandler, type ListCard } from "../list-card";
+import { setUpNavigation } from "../navigation";
+import { createShop } from "../shop";
 import "./view.css";
 
 export interface ViewHandlers {

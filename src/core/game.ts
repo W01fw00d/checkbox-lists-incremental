@@ -1,5 +1,4 @@
-import type { ListContent } from "../content/lists";
-import type { UpgradeContent } from "../content/upgrades";
+import type { ListContent, UpgradeContent } from "../content";
 import { dealQueue, type Random } from "./deck";
 import { completionBonus, LIST_EXIT_MS, pointsPerCheck, upgradeStatus } from "./rules";
 import type { ActiveList, GameState } from "./state";

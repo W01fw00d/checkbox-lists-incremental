@@ -7,8 +7,10 @@ export function trapFocus(container: HTMLElement): void {
   document.addEventListener("keydown", (event) => {
     if (event.key !== "Tab" || event.ctrlKey || event.altKey || event.metaKey) return;
 
-    // Looked up on every press because the list is replaced during play.
-    const controls = container.querySelectorAll<HTMLElement>("input, button");
+    // Looked up on every press because lists and views change during play.
+    const controls = [...container.querySelectorAll<HTMLElement>("input, button")].filter(
+      (control) => control.checkVisibility()
+    );
     const first = controls[0];
     const last = controls[controls.length - 1];
     const active = document.activeElement;

@@ -19,4 +19,6 @@ export interface GameState {
   list: ActiveList;
   /** Content ids still to be shown before the next reshuffle. */
   queue: string[];
+  /** Ids of the upgrades bought so far. */
+  upgrades: string[];
 }

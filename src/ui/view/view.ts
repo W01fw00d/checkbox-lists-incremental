@@ -1,0 +1,48 @@
+import type { UpgradeContent } from "../../content";
+import type { GameState } from "../../core";
+import { formatNumber, getElement } from "../dom";
+import { trapFocus } from "../focus-trap";
+import { createListCard, type CheckHandler, type ListCard } from "../list-card";
+import { setUpNavigation } from "../navigation";
+import { createShop } from "../shop";
+import "./view.css";
+
+export interface ViewHandlers {
+  readonly onCheck: CheckHandler;
+  readonly onBuy: (upgradeId: string) => void;
+}
+
+/** Returns a function that makes the page match the state. It is cheap enough to call every frame. */
+export function createView(
+  upgrades: readonly UpgradeContent[],
+  { onCheck, onBuy }: ViewHandlers
+): (state: Readonly<GameState>) => void {
+  const pointsEl = getElement("points");
+  const slotEl = getElement("list-slot");
+  trapFocus(getElement("game"));
+  setUpNavigation();
+  const updateShop = createShop(upgrades, onBuy);
+
+  let shownPoints: number | undefined;
+  let shownSerial: number | undefined;
+  let card: ListCard | undefined;
+
+  return (state) => {
+    const { points, list } = state;
+    if (points !== shownPoints) {
+      pointsEl.textContent = formatNumber(points);
+      shownPoints = points;
+    }
+
+    if (!card || list.serial !== shownSerial) {
+      // Keep keyboard players in the list, without taking focus from elsewhere.
+      const hadFocus = slotEl.contains(document.activeElement);
+      card = createListCard(list, onCheck);
+      slotEl.replaceChildren(card.element);
+      if (hadFocus) card.focus();
+      shownSerial = list.serial;
+    }
+    card.update(list);
+    updateShop(state);
+  };
+}

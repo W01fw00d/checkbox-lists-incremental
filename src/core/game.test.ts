@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { LISTS, type ListContent } from "../content/lists";
+import { LISTS, UPGRADES, type ListContent, type UpgradeContent } from "../content";
 import { Game } from "./game";
-import { LIST_EXIT_MS } from "./rules";
+import { LIST_EXIT_MS, upgradeStatus } from "./rules";
 
 const makeList = (id: string, size: number): ListContent => ({
   id,
@@ -13,19 +13,19 @@ const completeList = (game: Game) => game.state.list.items.forEach((_, i) => gam
 
 describe("scoring", () => {
   it("gives 1 point per check", () => {
-    const game = new Game([makeList("a", 5)]);
+    const game = new Game([makeList("a", 5)], []);
     expect(game.checkItem(3)).toBe(true);
     expect(game.state.points).toBe(1);
   });
 
   it.each([1, 5, 8])("gives a bonus equal to the length of a %i-item list", (size) => {
-    const game = new Game([makeList("a", size)]);
+    const game = new Game([makeList("a", size)], []);
     completeList(game);
     expect(game.state.points).toBe(size * 2);
   });
 
   it("ignores repeated checks and items that don't exist", () => {
-    const game = new Game([makeList("a", 5)]);
+    const game = new Game([makeList("a", 5)], []);
     game.checkItem(0);
     expect(game.checkItem(0)).toBe(false);
     expect(game.checkItem(5)).toBe(false);
@@ -35,7 +35,7 @@ describe("scoring", () => {
 
 describe("list rotation", () => {
   it("replaces a list only once it is complete and its exit time has passed", () => {
-    const game = new Game([makeList("a", 2), makeList("b", 2)]);
+    const game = new Game([makeList("a", 2), makeList("b", 2)], []);
     const first = game.state.list;
     game.tick(LIST_EXIT_MS * 2);
     expect(game.state.list).toBe(first);
@@ -51,7 +51,7 @@ describe("list rotation", () => {
   });
 
   it("shows every list once per round and never the same one twice in a row", () => {
-    const game = new Game(LISTS);
+    const game = new Game(LISTS, []);
     const seen: string[] = [];
     for (let i = 0; i < LISTS.length * 50; i++) {
       seen.push(game.state.list.contentId);
@@ -65,11 +65,70 @@ describe("list rotation", () => {
   });
 
   it("deals the same content as a new list when there is only one", () => {
-    const game = new Game([makeList("a", 1)]);
+    const game = new Game([makeList("a", 1)], []);
     const { serial } = game.state.list;
     completeList(game);
     game.tick(LIST_EXIT_MS);
     expect(game.state.list).toMatchObject({ contentId: "a", serial: serial + 1 });
+  });
+});
+
+describe("upgrades", () => {
+  const makeUpgrade = (id: string, parentId: string | null): UpgradeContent => ({
+    id,
+    parentId,
+    title: id,
+    description: id,
+    cost: 2,
+    pointsPerCheck: 3,
+  });
+  const root = makeUpgrade("root", null);
+  const child = makeUpgrade("child", "root");
+  const makeGame = () => new Game([makeList("a", 9)], [root, child]);
+
+  it("costs points and increases the points of later checks", () => {
+    const game = makeGame();
+    game.checkItem(0);
+    expect(game.buyUpgrade("root")).toBe(false);
+    game.checkItem(1);
+    expect(game.buyUpgrade("root")).toBe(true);
+    expect(game.state.points).toBe(0);
+    game.checkItem(2);
+    expect(game.state.points).toBe(4);
+  });
+
+  it("can't be bought twice, before its parent, or if it doesn't exist", () => {
+    const game = makeGame();
+    for (let i = 0; i < 4; i++) game.checkItem(i);
+    expect(game.buyUpgrade("child")).toBe(false);
+    expect(game.buyUpgrade("missing")).toBe(false);
+    expect(game.state.points).toBe(4);
+
+    game.buyUpgrade("root");
+    expect(game.buyUpgrade("root")).toBe(false);
+    expect(game.state).toMatchObject({ points: 2, upgrades: ["root"] });
+    expect(game.buyUpgrade("child")).toBe(true);
+  });
+
+  it("is hidden until its parent is bought", () => {
+    const game = makeGame();
+    expect(upgradeStatus(root, game.state)).toBe("unaffordable");
+    expect(upgradeStatus(child, game.state)).toBe("hidden");
+    game.checkItem(0);
+    game.checkItem(1);
+    expect(upgradeStatus(root, game.state)).toBe("affordable");
+    game.buyUpgrade("root");
+    expect(upgradeStatus(root, game.state)).toBe("owned");
+    expect(upgradeStatus(child, game.state)).toBe("unaffordable");
+  });
+});
+
+it("has one central upgrade, and every other one listed after its parent", () => {
+  const ids = UPGRADES.map(({ id }) => id);
+  expect(new Set(ids).size).toBe(ids.length);
+  expect(UPGRADES.filter(({ parentId }) => parentId === null)).toHaveLength(1);
+  UPGRADES.forEach(({ parentId }, index) => {
+    if (parentId !== null) expect(ids.slice(0, index)).toContain(parentId);
   });
 });
 

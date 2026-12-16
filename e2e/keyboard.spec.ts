@@ -1,21 +1,35 @@
 import { expect, test } from "./game-page";
 
-test("Tab wraps from the last checkbox to the first", async ({ game }) => {
+test("Tab goes through the list and the sidebar, then wraps to the start", async ({ game }) => {
   await game.open();
 
-  for (const index of [0, 1, 2, 3, 4, 0, 1]) {
+  const stops = [...(await game.checkboxes.all()), game.listsButton, game.shopButton];
+  for (const stop of [...stops, ...stops.slice(0, 2)]) {
     await game.page.keyboard.press("Tab");
-    await expect(game.checkboxes.nth(index)).toBeFocused();
+    await expect(stop).toBeFocused();
   }
 });
 
-test("Shift+Tab wraps from the first checkbox to the last", async ({ game }) => {
+test("Shift+Tab goes through the same controls backwards", async ({ game }) => {
   await game.open();
 
-  for (const index of [4, 3, 2, 1, 0, 4]) {
+  const stops = [...(await game.checkboxes.all()), game.listsButton, game.shopButton].reverse();
+  for (const stop of [...stops, ...stops.slice(0, 2)]) {
     await game.page.keyboard.press("Shift+Tab");
-    await expect(game.checkboxes.nth(index)).toBeFocused();
+    await expect(stop).toBeFocused();
   }
+});
+
+test("in the shop, Tab only reaches what is visible", async ({ game }) => {
+  await game.open();
+  await game.shopButton.click();
+
+  for (const stop of [game.upgrades.first(), game.listsButton, game.shopButton]) {
+    await game.page.keyboard.press("Tab");
+    await expect(stop).toBeFocused();
+  }
+  await game.page.keyboard.press("Tab");
+  await expect(game.upgrades.first()).toBeFocused();
 });
 
 test("a list can be completed with the keyboard, and focus moves to the next", async ({ game }) => {
@@ -31,5 +45,5 @@ test("a list can be completed with the keyboard, and focus moves to the next", a
   await expect(game.checkboxes.first()).toBeFocused();
 
   await game.page.keyboard.press("Shift+Tab");
-  await expect(game.checkboxes.last()).toBeFocused();
+  await expect(game.shopButton).toBeFocused();
 });

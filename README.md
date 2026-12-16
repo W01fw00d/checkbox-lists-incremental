@@ -13,20 +13,6 @@ npm run build    # type-check and build to dist/
 npm run format   # Prettier
 ```
 
-## Architecture
+## Contributing
 
-State flows one way: a click or a loop step changes the state through `Game`, then the view draws it.
-
-| Path           | Responsibility                                                   |
-| -------------- | ---------------------------------------------------------------- |
-| `src/content/` | Lists, as plain data                                             |
-| `src/core/`    | State and rules. Never uses the DOM, so it is tested without one |
-| `src/loop.ts`  | Central loop: advances the game in fixed steps, then renders     |
-| `src/ui/`      | Draws the state and reports clicks. Never changes the state      |
-| `src/main.ts`  | Connects the parts                                               |
-
-### Where auto-clickers fit
-
-- State: an array of cursors in `GameState`, each with a target item **index** and its progress.
-- Logic: one more system called from `Game.tick`. It clicks through `checkItem`, like the player does.
-- View: turns each cursor's target and progress into a position on screen. Pixels stay out of `core`.
+The architecture and code conventions are in [AGENTS.md](AGENTS.md).

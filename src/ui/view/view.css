@@ -1,0 +1,13 @@
+.score {
+  margin-bottom: 2rem;
+  color: var(--paper);
+  text-align: center;
+}
+
+.score-value {
+  display: block;
+  font-size: 4.5rem;
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}

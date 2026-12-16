@@ -1,0 +1,57 @@
+:root {
+  --desk: #2f5d50;
+  --paper: #fffdf4;
+  --ink: #26312d;
+  --faded: #68736e;
+  --rule: #d5e0dc;
+  --pen: #b8321f;
+  --desk-dark: #1f4238;
+  --highlight: #ffd166;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+body {
+  margin: 0;
+  background: var(--desk);
+  color: var(--ink);
+  font:
+    1.125rem/1.4 "Trebuchet MS",
+    "Segoe UI",
+    sans-serif;
+}
+
+#game {
+  display: flex;
+  min-height: 100dvh;
+}
+
+main {
+  flex: 1;
+  min-width: 0;
+  padding: 2rem 1rem;
+}
+
+h1 {
+  margin: 0 0 1rem;
+  font-size: 1.5rem;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+
+button:focus-visible {
+  outline: 3px solid var(--highlight);
+  outline-offset: 2px;
+}
+
+@media (max-width: 30rem) {
+  main {
+    padding: 1.5rem 0.5rem;
+  }
+}

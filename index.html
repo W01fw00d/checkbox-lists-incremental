@@ -8,12 +8,38 @@
     <link rel="stylesheet" href="/src/ui/style.css" />
   </head>
   <body>
-    <header class="score">
-      <output id="points" class="score-value">0</output>
-      <span class="score-label">points</span>
-    </header>
+    <div id="game">
+      <main>
+        <header class="score">
+          <output id="points" class="score-value">0</output>
+          <span class="score-label">points</span>
+        </header>
 
-    <main id="list-slot"></main>
+        <div id="list-slot"></div>
+
+        <section id="shop" aria-labelledby="shop-title" hidden>
+          <h1 id="shop-title">Shop</h1>
+          <p id="shop-rate"></p>
+          <div id="shop-tree"></div>
+          <p id="shop-details">New upgrades appear around the ones you buy.</p>
+        </section>
+      </main>
+
+      <nav class="sidebar" aria-label="Views">
+        <button id="show-lists" type="button" aria-label="Lists" title="Lists">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M3 6l2 2 3-4M3 17l2 2 3-4M12 6h9M12 17h9" />
+          </svg>
+        </button>
+        <button id="show-shop" type="button" aria-label="Shop" title="Shop">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M2 3h3l3 12h10l3-8H6" />
+            <circle cx="9" cy="19.5" r="1.5" />
+            <circle cx="17" cy="19.5" r="1.5" />
+          </svg>
+        </button>
+      </nav>
+    </div>
 
     <script type="module" src="/src/main.ts"></script>
   </body>

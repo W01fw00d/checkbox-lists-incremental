@@ -6,12 +6,19 @@ export class GamePage {
   readonly card: Locator;
   readonly title: Locator;
   readonly checkboxes: Locator;
+  readonly listsButton: Locator;
+  readonly shopButton: Locator;
+  /** The visible upgrades only. */
+  readonly upgrades: Locator;
 
   constructor(readonly page: Page) {
     this.points = page.locator("#points");
     this.card = page.locator("#list-slot > section");
     this.title = page.getByRole("heading", { level: 1 });
     this.checkboxes = page.getByRole("checkbox");
+    this.listsButton = page.getByRole("button", { name: "Lists", exact: true });
+    this.shopButton = page.getByRole("button", { name: "Shop", exact: true });
+    this.upgrades = page.locator(".upgrade:visible");
   }
 
   async open(): Promise<void> {
@@ -28,6 +35,10 @@ export class GamePage {
 
   async passTime(ms: number): Promise<void> {
     await this.page.clock.runFor(ms);
+  }
+
+  upgrade(title: string): Locator {
+    return this.upgrades.and(this.page.getByRole("button", { name: `${title}:` }));
   }
 
   async listTitle(): Promise<string> {

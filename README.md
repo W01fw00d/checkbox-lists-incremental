@@ -19,7 +19,7 @@ State flows one way: a click or a loop step changes the state through `Game`, th
 
 | Path           | Responsibility                                                   |
 | -------------- | ---------------------------------------------------------------- |
-| `src/content/` | Lists, as plain data                                             |
+| `src/content/` | Lists and upgrades, as plain data                                |
 | `src/core/`    | State and rules. Never uses the DOM, so it is tested without one |
 | `src/loop.ts`  | Central loop: advances the game in fixed steps, then renders     |
 | `src/ui/`      | Draws the state and reports clicks. Never changes the state      |

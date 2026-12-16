@@ -1,26 +1,35 @@
+import type { UpgradeContent } from "../content/upgrades";
 import type { GameState } from "../core/state";
+import { formatNumber, getElement } from "./dom";
 import { trapFocus } from "./focus-trap";
 import { createListCard, type CheckHandler, type ListCard } from "./list-card";
+import { setUpNavigation } from "./navigation";
+import { createShop } from "./shop";
 
-function getElement(id: string): HTMLElement {
-  const element = document.getElementById(id);
-  if (!element) throw new Error(`Missing element: #${id}`);
-  return element;
+export interface ViewHandlers {
+  readonly onCheck: CheckHandler;
+  readonly onBuy: (upgradeId: string) => void;
 }
 
 /** Returns a function that makes the page match the state. It is cheap enough to call every frame. */
-export function createView(onCheck: CheckHandler): (state: Readonly<GameState>) => void {
+export function createView(
+  upgrades: readonly UpgradeContent[],
+  { onCheck, onBuy }: ViewHandlers
+): (state: Readonly<GameState>) => void {
   const pointsEl = getElement("points");
   const slotEl = getElement("list-slot");
-  trapFocus(slotEl);
+  trapFocus(getElement("game"));
+  setUpNavigation();
+  const updateShop = createShop(upgrades, onBuy);
 
   let shownPoints: number | undefined;
   let shownSerial: number | undefined;
   let card: ListCard | undefined;
 
-  return ({ points, list }) => {
+  return (state) => {
+    const { points, list } = state;
     if (points !== shownPoints) {
-      pointsEl.textContent = points.toLocaleString("en");
+      pointsEl.textContent = formatNumber(points);
       shownPoints = points;
     }
 
@@ -33,5 +42,6 @@ export function createView(onCheck: CheckHandler): (state: Readonly<GameState>) 
       shownSerial = list.serial;
     }
     card.update(list);
+    updateShop(state);
   };
 }

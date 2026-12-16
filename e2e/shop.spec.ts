@@ -1,0 +1,84 @@
+import { UPGRADES } from "../src/content/upgrades";
+import { expect, test } from "./game-page";
+
+const ROOT = "A pen that works";
+
+test("the sidebar switches between the lists and the shop", async ({ game }) => {
+  await game.open();
+  await expect(game.upgrades).toHaveCount(0);
+
+  await game.shopButton.click();
+  await expect(game.card).toBeHidden();
+  await expect(game.upgrades).toHaveCount(1);
+  await expect(game.points).toBeVisible();
+
+  await game.listsButton.click();
+  await expect(game.card).toBeVisible();
+  await expect(game.upgrades).toHaveCount(0);
+});
+
+test("an upgrade that is too expensive can't be bought", async ({ game }) => {
+  await game.open();
+  await game.checkboxes.first().click();
+  await game.shopButton.click();
+
+  // Forced because Playwright refuses to click aria-disabled controls, unlike a real mouse.
+  await game.upgrade(ROOT).click({ force: true });
+  await expect(game.page.locator("#shop-details")).toContainText("Not enough points yet");
+  await expect(game.points).toHaveText("1");
+  await expect(game.upgrades).toHaveCount(1);
+});
+
+test("buying costs points, reveals more upgrades and improves checkboxes", async ({ game }) => {
+  await game.openPaused();
+  await game.finishList();
+  await game.shopButton.click();
+
+  await game.upgrade(ROOT).click();
+  await expect(game.points).toHaveText("0");
+  await expect(game.upgrade(ROOT)).toContainText("Owned");
+  await expect(game.upgrades).toHaveCount(5);
+  await expect(game.page.locator("#shop-rate")).toHaveText("2 points per checkbox");
+
+  await game.listsButton.click();
+  await game.checkboxes.first().click();
+  await expect(game.points).toHaveText("2");
+});
+
+for (const [name, viewport] of Object.entries({
+  desktop: { width: 1280, height: 800 },
+  mobile: { width: 375, height: 812 },
+})) {
+  test.describe(name, () => {
+    test.use({ viewport });
+
+    test("the whole tree can be bought, and fits on screen", async ({ game }, testInfo) => {
+      test.slow();
+      await game.page.emulateMedia({ reducedMotion: "reduce" });
+      await game.openPaused();
+
+      for (const { title, cost } of UPGRADES) {
+        await game.listsButton.click();
+        while (Number((await game.points.innerText()).replace(",", "")) < cost) {
+          await game.finishList();
+        }
+        await game.shopButton.click();
+        await game.upgrade(title).click();
+        await expect(game.upgrade(title)).toContainText("Owned");
+        if (title === ROOT) await game.page.screenshot({ path: testInfo.outputPath("start.png") });
+      }
+
+      await expect(game.upgrades).toHaveCount(UPGRADES.length);
+      for (const upgrade of await game.upgrades.all()) {
+        await expect(upgrade).toBeInViewport({ ratio: 1 });
+      }
+      await expect(game.page.locator("#shop-details")).toBeInViewport({ ratio: 1 });
+      const overflow = await game.page.evaluate(() => {
+        const { scrollWidth, scrollHeight, clientWidth, clientHeight } = document.documentElement;
+        return [scrollWidth - clientWidth, scrollHeight - clientHeight];
+      });
+      expect(overflow, "horizontal and vertical overflow").toEqual([0, 0]);
+      await game.page.screenshot({ path: testInfo.outputPath("complete.png") });
+    });
+  });
+}

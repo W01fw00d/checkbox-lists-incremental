@@ -14,7 +14,7 @@ const LISTS = [
     title: "Supplies for my totally legal moon base",
     items: [
       "Moon-rated bubble wrap",
-      "Doormat that says \"Wipe your craters\"",
+      'Doormat that says "Wipe your craters"',
       "Curtains (the Earth keeps staring)",
       "Cheese, in case the rumours are false",
       "Extension cord, 384,400 km",
@@ -87,7 +87,7 @@ const LISTS = [
       "Ten minutes of mindful moaning",
       "Walk through a wall, not around it",
       "Moisturise (symbolically)",
-      "Text my ex \"boo\"",
+      'Text my ex "boo"',
     ],
   },
   {

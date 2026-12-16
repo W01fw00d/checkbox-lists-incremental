@@ -7,7 +7,9 @@
   --pen: #b8321f;
 }
 
-* { box-sizing: border-box; }
+* {
+  box-sizing: border-box;
+}
 
 body {
   margin: 0;
@@ -15,7 +17,10 @@ body {
   padding: 2rem 1rem;
   background: var(--desk);
   color: var(--ink);
-  font: 1.125rem/1.4 "Trebuchet MS", "Segoe UI", sans-serif;
+  font:
+    1.125rem/1.4 "Trebuchet MS",
+    "Segoe UI",
+    sans-serif;
 }
 
 .score {
@@ -42,7 +47,9 @@ body {
   animation: arrive 250ms ease-out;
 }
 
-.card.leaving { animation: leave 600ms ease-in forwards; }
+.card.leaving {
+  animation: leave 600ms ease-in forwards;
+}
 
 h1 {
   margin: 0 0 1rem;
@@ -62,7 +69,9 @@ ul {
   list-style: none;
 }
 
-li { border-top: 1px solid var(--rule); }
+li {
+  border-top: 1px solid var(--rule);
+}
 
 label {
   display: flex;
@@ -95,17 +104,35 @@ label:has(:checked) {
 }
 
 @keyframes arrive {
-  from { opacity: 0; transform: translateY(1rem); }
+  from {
+    opacity: 0;
+    transform: translateY(1rem);
+  }
 }
 
 /* Holds briefly so the last tick is visible before the list goes. */
 @keyframes leave {
-  0%, 40% { opacity: 1; transform: none; }
-  100% { opacity: 0; transform: translateY(-2rem); }
+  0%,
+  40% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-2rem);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .card { animation: none; }
-  .card.leaving { animation-name: fade; }
-  @keyframes fade { to { opacity: 0; } }
+  .card {
+    animation: none;
+  }
+  .card.leaving {
+    animation-name: fade;
+  }
+  @keyframes fade {
+    to {
+      opacity: 0;
+    }
+  }
 }

@@ -1,5 +1,6 @@
 import { completionBonus, LIST_EXIT_MS } from "../core/rules";
 import type { ActiveList } from "../core/state";
+import "./list-card.css";
 
 /** Returns whether the check was accepted. */
 export type CheckHandler = (index: number) => boolean;

@@ -25,6 +25,8 @@ State flows one way: a click or a loop step changes the state through `Game`, th
 | `src/ui/`      | Draws the state and reports clicks. Never changes the state      |
 | `src/main.ts`  | Connects the parts                                               |
 
+Each file in `src/ui/` imports the CSS file of the same name. Styles shared by the whole page are in `base.css`.
+
 ### Where auto-clickers fit
 
 - State: an array of cursors in `GameState`, each with a target item **index** and its progress.

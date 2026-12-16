@@ -3,6 +3,7 @@ import { pointsPerCheck, upgradeStatus, type UpgradeStatus } from "../core/rules
 import type { GameState } from "../core/state";
 import { formatNumber, getElement } from "./dom";
 import { layoutTree } from "./tree-layout";
+import "./shop.css";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 

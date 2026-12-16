@@ -8,6 +8,7 @@ An incremental game about checking off absurd lists.
 npm install
 npm run dev      # play locally, with live reload
 npm test         # game logic tests
+npm run test:e2e # browser tests of the built game, needs Google Chrome
 npm run build    # type-check and build to dist/
 npm run format   # Prettier
 ```

@@ -5,6 +5,7 @@ import "./navigation.css";
 const VIEWS = {
   "show-lists": "list-slot",
   "show-shop": "shop",
+  "show-stats": "stats",
 };
 
 export function setUpNavigation(): void {

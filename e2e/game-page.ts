@@ -8,6 +8,7 @@ export class GamePage {
   readonly checkboxes: Locator;
   readonly listsButton: Locator;
   readonly shopButton: Locator;
+  readonly statsButton: Locator;
   /** The visible upgrades only. */
   readonly upgrades: Locator;
 
@@ -18,7 +19,13 @@ export class GamePage {
     this.checkboxes = page.getByRole("checkbox");
     this.listsButton = page.getByRole("button", { name: "Lists", exact: true });
     this.shopButton = page.getByRole("button", { name: "Shop", exact: true });
+    this.statsButton = page.getByRole("button", { name: "Stats", exact: true });
     this.upgrades = page.locator(".upgrade:visible");
+  }
+
+  /** Everything Tab reaches after the current view. */
+  get sidebarButtons(): Locator[] {
+    return [this.listsButton, this.shopButton, this.statsButton];
   }
 
   async open(): Promise<void> {

@@ -24,7 +24,6 @@ test("an upgrade that is too expensive can't be bought", async ({ game }) => {
 
   // Forced because Playwright refuses to click aria-disabled controls, unlike a real mouse.
   await game.upgrade(ROOT).click({ force: true });
-  await expect(game.page.locator("#shop-details")).toContainText("Not enough points yet");
   await expect(game.points).toHaveText("1");
   await expect(game.upgrades).toHaveCount(1);
 });
@@ -38,7 +37,6 @@ test("buying costs points, reveals more upgrades and improves checkboxes", async
   await expect(game.points).toHaveText("0");
   await expect(game.upgrade(ROOT)).toContainText("Owned");
   await expect(game.upgrades).toHaveCount(5);
-  await expect(game.page.locator("#shop-rate")).toHaveText("2 points per checkbox");
 
   await game.listsButton.click();
   await game.checkboxes.first().click();

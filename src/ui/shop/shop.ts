@@ -1,24 +1,16 @@
 import type { UpgradeContent } from "../../content";
-import { pointsPerCheck, upgradeStatus, type GameState, type UpgradeStatus } from "../../core";
+import { upgradeStatus, type GameState, type UpgradeStatus } from "../../core";
 import { formatNumber, getElement } from "../dom";
 import { layoutTree } from "./tree-layout";
 import "./shop.css";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 
-const STATUS_TEXT: Record<UpgradeStatus, string> = {
-  hidden: "",
-  unaffordable: "Not enough points yet",
-  affordable: "Click to buy",
-  owned: "Owned",
-};
-
 /** Draws the upgrade tree. Returns a function that updates it to match the state. */
 export function createShop(
   upgrades: readonly UpgradeContent[],
   onBuy: (id: string) => void
 ): (state: Readonly<GameState>) => void {
-  const rateEl = getElement("shop-rate");
   const treeEl = getElement("shop-tree");
   const detailsEl = getElement("shop-details");
   const positions = layoutTree(upgrades);
@@ -60,30 +52,15 @@ export function createShop(
     return { upgrade, button, cost, line, status: undefined as UpgradeStatus | undefined };
   });
 
-  let detailed: UpgradeContent | undefined;
-
   function showDetails(upgrade: UpgradeContent): void {
-    detailed = upgrade;
     const title = document.createElement("strong");
     title.textContent = upgrade.title;
     const description = document.createElement("span");
     description.textContent = upgrade.description;
-    const status = document.createElement("span");
-    status.className = "shop-status";
-    const node = nodes.find((candidate) => candidate.upgrade === upgrade);
-    status.textContent = STATUS_TEXT[node?.status ?? "hidden"];
-    detailsEl.replaceChildren(title, description, status);
+    detailsEl.replaceChildren(title, description);
   }
 
-  let shownRate: number | undefined;
-
   return (state) => {
-    const rate = pointsPerCheck(state, upgrades);
-    if (rate !== shownRate) {
-      rateEl.textContent = `${formatNumber(rate)} ${rate === 1 ? "point" : "points"} per checkbox`;
-      shownRate = rate;
-    }
-
     for (const node of nodes) {
       const { upgrade, button, cost, line } = node;
       const status = upgradeStatus(upgrade, state);
@@ -101,7 +78,6 @@ export function createShop(
         `${upgrade.title}: +${upgrade.pointsPerCheck} per checkbox, ${cost.textContent}`
       );
       line?.classList.toggle("hidden", status === "hidden");
-      if (upgrade === detailed) showDetails(upgrade);
     }
   };
 }

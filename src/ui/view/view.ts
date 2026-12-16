@@ -5,6 +5,7 @@ import { trapFocus } from "../focus-trap";
 import { createListCard, type CheckHandler, type ListCard } from "../list-card";
 import { setUpNavigation } from "../navigation";
 import { createShop } from "../shop";
+import { createStats } from "../stats";
 import "./view.css";
 
 export interface ViewHandlers {
@@ -22,6 +23,7 @@ export function createView(
   trapFocus(getElement("game"));
   setUpNavigation();
   const updateShop = createShop(upgrades, onBuy);
+  const updateStats = createStats(upgrades);
 
   let shownPoints: number | undefined;
   let shownSerial: number | undefined;
@@ -44,5 +46,6 @@ export function createView(
     }
     card.update(list);
     updateShop(state);
+    updateStats(state);
   };
 }

@@ -17,11 +17,13 @@
 
         <div id="list-slot"></div>
 
-        <section id="shop" aria-labelledby="shop-title" hidden>
-          <h1 id="shop-title">Shop</h1>
-          <p id="shop-rate"></p>
+        <section id="shop" aria-label="Shop" hidden>
           <div id="shop-tree"></div>
           <p id="shop-details">New upgrades appear around the ones you buy.</p>
+        </section>
+
+        <section id="stats" aria-label="Stats" hidden>
+          <p id="stats-points-per-check"></p>
         </section>
       </main>
 
@@ -36,6 +38,11 @@
             <path d="M2 3h3l3 12h10l3-8H6" />
             <circle cx="9" cy="19.5" r="1.5" />
             <circle cx="17" cy="19.5" r="1.5" />
+          </svg>
+        </button>
+        <button id="show-stats" type="button" aria-label="Stats" title="Stats">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 20v-6M12 20V4M20 20V10" />
           </svg>
         </button>
       </nav>

@@ -15,7 +15,7 @@ for (const [name, viewport] of Object.entries(VIEWPORTS)) {
       await game.page.emulateMedia({ reducedMotion: "reduce" });
       await game.openPaused();
 
-      for (const [index] of LISTS.entries()) {
+      for (const _ of LISTS) {
         await expect(game.points).toBeInViewport({ ratio: 1 });
         await expect(game.card, await game.listTitle()).toBeInViewport({ ratio: 1 });
         const overflow = await game.page.evaluate(() => {
@@ -24,10 +24,12 @@ for (const [name, viewport] of Object.entries(VIEWPORTS)) {
         });
         expect(overflow, "horizontal overflow").toBe(0);
 
-        // Kept in test-results/ for a visual check; nothing is compared with it.
-        if (index === 0) await game.page.screenshot({ path: testInfo.outputPath("list.png") });
         await game.finishList();
       }
+
+      // Kept in test-results/ for a visual check; nothing is compared with it.
+      await game.checkboxes.first().click();
+      await game.page.screenshot({ path: testInfo.outputPath("list.png") });
     });
   });
 }

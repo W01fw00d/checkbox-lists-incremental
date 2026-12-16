@@ -70,7 +70,7 @@
 }
 
 .upgrade[data-status="owned"] {
-  background: var(--pen);
+  background: var(--gain);
 }
 
 .upgrade-gain {

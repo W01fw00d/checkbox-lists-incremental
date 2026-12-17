@@ -13,6 +13,7 @@ What the state alone can't tell, such as a check and a bonus earned at once, `Ga
 | `src/content/` | Lists and upgrades, as plain data                                |
 | `src/core/`    | State and rules. Never uses the DOM, so it is tested without one |
 | `src/loop/`    | Central loop: advances the game in fixed steps, then renders     |
+| `src/storage/` | Saves the state in the browser and loads it                      |
 | `src/ui/`      | Draws the state and reports clicks. Never changes the state      |
 | `src/main.ts`  | Connects the parts                                               |
 
@@ -25,6 +26,12 @@ import { createShop } from "../shop";
 ```
 
 Files directly in `src/ui/` are shared: helpers, the icon, and `base.css` for page-wide styles.
+
+## Saving
+
+`main.ts` saves after every check and purchase, the only things that make progress. If something makes progress by itself, such as auto-clickers, save that on a timer and when the page is hidden instead of on every step.
+
+`isGameState` decides whether saved data can be resumed. Update it with every change to `GameState`, or older saves are either lost or break the game.
 
 ## Where auto-clickers fit
 

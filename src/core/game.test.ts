@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { LISTS, UPGRADES, type ListContent, type UpgradeContent } from "../content";
 import { Game } from "./game";
 import { LIST_EXIT_MS, upgradeStatus } from "./rules";
+import { isGameState } from "./saved-state";
 
 const makeList = (id: string, size: number): ListContent => ({
   id,
@@ -140,6 +141,62 @@ describe("upgrades", () => {
     game.buyUpgrade("root");
     expect(upgradeStatus(root, game.state)).toBe("owned");
     expect(upgradeStatus(child, game.state)).toBe("unaffordable");
+  });
+});
+
+describe("saving", () => {
+  const lists = [makeList("a", 2), makeList("b", 2), makeList("c", 2)];
+  const saveAndLoad = (game: Game) => JSON.parse(JSON.stringify(game.state));
+
+  it("resumes exactly where it was saved, also while a list is leaving", () => {
+    const game = new Game(lists, []);
+    game.checkItem(1);
+    expect(isGameState(saveAndLoad(game))).toBe(true);
+    game.checkItem(0);
+    const saved = saveAndLoad(game);
+    expect(isGameState(saved)).toBe(true);
+
+    const resumed = new Game(lists, [], saved);
+    expect(resumed.state).toEqual(game.state);
+    resumed.tick(LIST_EXIT_MS);
+    game.tick(LIST_EXIT_MS);
+    expect(resumed.state).toEqual(game.state);
+  });
+
+  it("skips saved lists that no longer exist", () => {
+    const saved = saveAndLoad(new Game(lists, []));
+    const game = new Game([makeList("new", 2)], [], saved);
+    completeList(game);
+    game.tick(LIST_EXIT_MS);
+    expect(game.state.list.contentId).toBe("new");
+  });
+
+  it("rejects data that can't be resumed", () => {
+    const saved = saveAndLoad(new Game(lists, []));
+    const stuck = { ...saved.list, items: [{ text: "", checked: true }] };
+    for (const bad of [
+      null,
+      [],
+      {},
+      { ...saved, points: "1" },
+      { ...saved, points: -1 },
+      { ...saved, upgrades: [1] },
+      { ...saved, queue: undefined },
+      { ...saved, list: { ...saved.list, items: [] } },
+      { ...saved, list: stuck },
+    ]) {
+      expect(isGameState(bad), JSON.stringify(bad)).toBe(false);
+    }
+  });
+
+  it("starts over with a new list when reset", () => {
+    const game = new Game(lists, []);
+    const { serial } = game.state.list;
+    completeList(game);
+    game.reset();
+    expect(game.state).toMatchObject({ points: 0, upgrades: [], list: { exitMsLeft: null } });
+    expect(game.state.list.serial).toBeGreaterThan(serial);
+    expect(game.state.list.items.some(({ checked }) => checked)).toBe(false);
   });
 });
 

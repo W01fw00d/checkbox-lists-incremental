@@ -4,6 +4,7 @@ import { formatNumber, getElement } from "../dom";
 import { trapFocus } from "../focus-trap";
 import { createListCard, type CheckHandler, type ListCard } from "../list-card";
 import { setUpNavigation } from "../navigation";
+import { setUpOptions } from "../options";
 import { createShop } from "../shop";
 import { createStats } from "../stats";
 import "./view.css";
@@ -11,17 +12,19 @@ import "./view.css";
 export interface ViewHandlers {
   readonly onCheck: CheckHandler;
   readonly onBuy: (upgradeId: string) => void;
+  readonly onDeleteSave: () => void;
 }
 
 /** Returns a function that makes the page match the state. It is cheap enough to call every frame. */
 export function createView(
   upgrades: readonly UpgradeContent[],
-  { onCheck, onBuy }: ViewHandlers
+  { onCheck, onBuy, onDeleteSave }: ViewHandlers
 ): (state: Readonly<GameState>) => void {
   const pointsEl = getElement("points");
   const slotEl = getElement("list-slot");
   trapFocus(getElement("game"));
   setUpNavigation();
+  setUpOptions(onDeleteSave);
   const updateShop = createShop(upgrades, onBuy);
   const updateStats = createStats(upgrades);
 

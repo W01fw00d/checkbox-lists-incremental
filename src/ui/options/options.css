@@ -1,0 +1,65 @@
+#options {
+  color: var(--paper);
+  text-align: center;
+}
+
+#options p {
+  margin: 0 0 1.5rem;
+}
+
+.button {
+  padding: 0.625rem 1.25rem;
+  border: 2px solid var(--ink);
+  border-radius: 4px;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.button.danger {
+  border-color: var(--loss);
+  background: var(--loss);
+  color: var(--paper);
+}
+
+.button:hover {
+  filter: brightness(1.15);
+}
+
+#delete-dialog {
+  width: min(26rem, 100% - 2rem);
+  padding: 1.5rem;
+  border: 0;
+  border-radius: 4px;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 0 10px 24px rgb(0 0 0 / 0.28);
+}
+
+#delete-dialog::backdrop {
+  background: rgb(0 0 0 / 0.6);
+}
+
+#delete-dialog h2 {
+  margin: 0 0 0.75rem;
+  font-size: 1.5rem;
+  line-height: 1.25;
+}
+
+#delete-dialog p {
+  margin: 0 0 1.5rem;
+}
+
+#delete-dialog form {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.75rem;
+}
+
+/* The usual highlight is too pale to see on paper. */
+#delete-dialog button:focus-visible {
+  outline-color: var(--desk);
+}

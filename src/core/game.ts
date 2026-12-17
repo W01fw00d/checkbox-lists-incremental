@@ -3,19 +3,21 @@ import { dealQueue, type Random } from "./deck";
 import { completionBonus, LIST_EXIT_MS, pointsPerCheck, upgradeStatus } from "./rules";
 import type { ActiveList, GameState } from "./state";
 
-/** Owns the game state. The state only changes through checkItem, buyUpgrade and tick. */
+/** Owns the game state. The state only changes through checkItem, buyUpgrade, reset and tick. */
 export class Game {
   /** Called with every separate change in points: positive when earned, negative when spent. */
   onPointsChange: (amount: number) => void = () => {};
 
-  readonly #state: GameState;
+  #state: GameState;
   readonly #lists: ReadonlyMap<string, ListContent>;
   readonly #upgrades: ReadonlyMap<string, UpgradeContent>;
   readonly #random: Random;
 
+  /** Resumes the saved game, or starts a new one without it. */
   constructor(
     lists: readonly ListContent[],
     upgrades: readonly UpgradeContent[],
+    saved?: GameState,
     random: Random = Math.random
   ) {
     if (lists.length === 0) throw new Error("The game needs at least one list");
@@ -23,8 +25,10 @@ export class Game {
     this.#upgrades = new Map(upgrades.map((upgrade) => [upgrade.id, upgrade]));
     this.#random = random;
 
-    const queue: string[] = [];
-    this.#state = { points: 0, upgrades: [], queue, list: this.#dealList(queue) };
+    this.#state = saved
+      ? // Lists may have been removed from the content since the game was saved.
+        { ...saved, queue: saved.queue.filter((id) => this.#lists.has(id)) }
+      : this.#newGame();
   }
 
   get state(): Readonly<GameState> {
@@ -60,9 +64,19 @@ export class Game {
     return true;
   }
 
+  /** Starts over, losing all progress. */
+  reset(): void {
+    this.#state = this.#newGame(this.#state.list);
+  }
+
   /** Advances everything that happens over time. Add time-based systems here. */
   tick(dtMs: number): void {
     this.#advanceListExit(dtMs);
+  }
+
+  #newGame(previous?: ActiveList): GameState {
+    const queue: string[] = [];
+    return { points: 0, upgrades: [], queue, list: this.#dealList(queue, previous) };
   }
 
   #changePoints(amount: number): void {

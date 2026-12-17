@@ -34,6 +34,37 @@ test("doesn't uncheck a box or give points for it again", async ({ game }) => {
   await expect(game.points).toHaveText("1");
 });
 
+test("a checked box looks the same when hovered or pressed", async ({ game }) => {
+  await game.open();
+  const { page } = game;
+  const checkbox = game.checkboxes.first();
+  await checkbox.click();
+
+  const { x, y, width, height } = (await checkbox.boundingBox())!;
+  const look = async () => {
+    await page.waitForTimeout(200); // Lets the browser's own color transition finish.
+    const image = await page.screenshot({ animations: "disabled", clip: { x, y, width, height } });
+    return image.toString("base64");
+  };
+
+  await page.mouse.move(0, 0);
+  const atRest = await look();
+  await page.mouse.move(x + width / 2, y + height / 2);
+  expect((await look()) === atRest, "hovered").toBe(true);
+  await page.mouse.down();
+  expect((await look()) === atRest, "pressed").toBe(true);
+  await page.mouse.up();
+
+  await page.mouse.move(0, 0);
+  await page.keyboard.press("Tab");
+  await checkbox.focus();
+  const focused = await look();
+  await page.keyboard.down("Space");
+  expect((await look()) === focused, "pressed with Space").toBe(true);
+  await page.keyboard.up("Space");
+  await expect(checkbox).toBeChecked();
+});
+
 test("gives the bonus and replaces a completed list, in real time", async ({ game }) => {
   await game.open();
   const firstTitle = await game.listTitle();

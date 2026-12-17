@@ -1,9 +1,11 @@
 import { LISTS, UPGRADES } from "./content";
 import { Game } from "./core";
 import { startLoop } from "./loop";
+import { createPointParticles } from "./ui/point-particles";
 import { createView } from "./ui/view";
 
 const game = new Game(LISTS, UPGRADES);
+game.onPointsChange = createPointParticles();
 
 // Clicks are shown at once instead of waiting for the next frame.
 const render = createView(UPGRADES, {

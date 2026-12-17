@@ -30,6 +30,10 @@ export function createListCard(list: ActiveList, onCheck: CheckHandler): ListCar
     checkbox.addEventListener("click", (event) => {
       if (!onCheck(index)) event.preventDefault();
     });
+    // Stops the browser from shading a checked box while Space is held.
+    checkbox.addEventListener("keydown", (event) => {
+      if (event.key === " " && checkbox.checked) event.preventDefault();
+    });
 
     const textEl = document.createElement("span");
     textEl.textContent = text;

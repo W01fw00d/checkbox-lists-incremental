@@ -33,6 +33,26 @@ describe("scoring", () => {
   });
 });
 
+it("reports every change in points separately", () => {
+  const upgrade = {
+    id: "u",
+    parentId: null,
+    title: "",
+    description: "",
+    cost: 3,
+    pointsPerCheck: 1,
+  };
+  const game = new Game([makeList("a", 2)], [upgrade]);
+  const changes: number[] = [];
+  game.onPointsChange = (amount) => changes.push(amount);
+
+  game.buyUpgrade("u");
+  completeList(game);
+  game.checkItem(0);
+  game.buyUpgrade("u");
+  expect(changes).toEqual([1, 1, 2, -3]);
+});
+
 describe("list rotation", () => {
   it("replaces a list only once it is complete and its exit time has passed", () => {
     const game = new Game([makeList("a", 2), makeList("b", 2)], []);

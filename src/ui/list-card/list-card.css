@@ -55,7 +55,8 @@ input:focus-visible {
 label:has(:checked) {
   color: var(--faded);
   text-decoration: line-through;
-  cursor: default;
+  /* Stops the browser from shading the checkbox on hover and press. */
+  pointer-events: none;
 }
 
 @keyframes arrive {

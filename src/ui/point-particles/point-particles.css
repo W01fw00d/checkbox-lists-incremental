@@ -1,0 +1,57 @@
+.particle {
+  --travel: 2.5rem;
+  position: fixed;
+  /* Beside the cursor, always leaving room on screen for a check and its bonus. */
+  left: calc(min(var(--x) + 1rem, 100vw - 7.75rem) + var(--slot) * 3.25rem);
+  top: calc(var(--y) - 1.5rem);
+  padding: 0 0.5rem;
+  border-radius: 1rem;
+  background: var(--paper);
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.35);
+  font-weight: 700;
+  white-space: nowrap;
+  pointer-events: none;
+  animation: particle-move 1200ms ease-out both;
+}
+
+.particle.gain {
+  color: var(--gain);
+}
+
+.particle.loss {
+  --travel: -2.5rem;
+  color: var(--loss);
+}
+
+/* Gains rise and losses fall. */
+@keyframes particle-move {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  15% {
+    opacity: 1;
+    transform: scale(1.1);
+  }
+  70% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: translateY(calc(-1 * var(--travel)));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .particle {
+    animation-name: particle-fade;
+  }
+  @keyframes particle-fade {
+    70% {
+      opacity: 1;
+    }
+    to {
+      opacity: 0;
+    }
+  }
+}

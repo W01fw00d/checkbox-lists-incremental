@@ -6,6 +6,8 @@ See [README.md](README.md) for the commands.
 
 State flows one way: a click or a loop step changes the state through `Game`, then the view draws it.
 
+What the state alone can't tell, such as a check and a bonus earned at once, `Game` reports through `onPointsChange`.
+
 | Path           | Responsibility                                                   |
 | -------------- | ---------------------------------------------------------------- |
 | `src/content/` | Lists and upgrades, as plain data                                |

@@ -3,6 +3,7 @@ import { LIST_EXIT_MS } from "../src/core";
 
 export class GamePage {
   readonly points: Locator;
+  readonly particles: Locator;
   readonly card: Locator;
   readonly title: Locator;
   readonly checkboxes: Locator;
@@ -14,6 +15,7 @@ export class GamePage {
 
   constructor(readonly page: Page) {
     this.points = page.locator("#points");
+    this.particles = page.locator(".particle");
     this.card = page.locator("#list-slot > section");
     this.title = page.getByRole("heading", { level: 1 });
     this.checkboxes = page.getByRole("checkbox");

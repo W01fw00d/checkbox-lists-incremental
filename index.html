@@ -25,6 +25,11 @@
         <section id="stats" aria-label="Stats" hidden>
           <p id="stats-points-per-check"></p>
         </section>
+
+        <section id="options" aria-label="Options" hidden>
+          <p>Your progress is saved in this browser after every check and purchase.</p>
+          <button id="delete-save" class="button danger" type="button">Delete saved data</button>
+        </section>
       </main>
 
       <nav class="sidebar" aria-label="Views">
@@ -45,8 +50,26 @@
             <path d="M4 20v-6M12 20V4M20 20V10" />
           </svg>
         </button>
+        <button id="show-options" type="button" aria-label="Options" title="Options">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M3 7h9M18 7h3M3 17h3M12 17h9" />
+            <circle cx="15" cy="7" r="3" />
+            <circle cx="9" cy="17" r="3" />
+          </svg>
+        </button>
       </nav>
     </div>
+
+    <dialog id="delete-dialog" aria-labelledby="delete-title" aria-describedby="delete-text">
+      <h2 id="delete-title">Delete saved data?</h2>
+      <p id="delete-text">
+        You will lose all your points and upgrades, and start again from zero. This can't be undone.
+      </p>
+      <form method="dialog">
+        <button class="button" autofocus>Cancel</button>
+        <button id="confirm-delete" class="button danger">Delete</button>
+      </form>
+    </dialog>
 
     <script type="module" src="/src/main.ts"></script>
   </body>

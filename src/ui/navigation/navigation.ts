@@ -6,6 +6,7 @@ const VIEWS = {
   "show-lists": "list-slot",
   "show-shop": "shop",
   "show-stats": "stats",
+  "show-options": "options",
 };
 
 export function setUpNavigation(): void {

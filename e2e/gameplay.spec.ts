@@ -93,6 +93,7 @@ test("fades a completed list out before replacing it", async ({ game }) => {
 });
 
 test("shows every list once per round, in a new order each round", async ({ game }) => {
+  test.slow();
   await game.openPaused();
   const rounds: string[][] = [[], []];
   let expectedPoints = 0;

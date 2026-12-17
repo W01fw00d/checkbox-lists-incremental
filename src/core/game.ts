@@ -5,6 +5,9 @@ import type { ActiveList, GameState } from "./state";
 
 /** Owns the game state. The state only changes through checkItem, buyUpgrade and tick. */
 export class Game {
+  /** Called with every separate change in points: positive when earned, negative when spent. */
+  onPointsChange: (amount: number) => void = () => {};
+
   readonly #state: GameState;
   readonly #lists: ReadonlyMap<string, ListContent>;
   readonly #upgrades: ReadonlyMap<string, UpgradeContent>;
@@ -38,10 +41,10 @@ export class Game {
     if (!item || item.checked) return false;
 
     item.checked = true;
-    this.#state.points += pointsPerCheck(this.#state, this.#upgrades.values());
+    this.#changePoints(pointsPerCheck(this.#state, this.#upgrades.values()));
 
     if (list.items.every(({ checked }) => checked)) {
-      this.#state.points += completionBonus(list);
+      this.#changePoints(completionBonus(list));
       list.exitMsLeft = LIST_EXIT_MS;
     }
     return true;
@@ -52,7 +55,7 @@ export class Game {
     const upgrade = this.#upgrades.get(id);
     if (!upgrade || upgradeStatus(upgrade, this.#state) !== "affordable") return false;
 
-    this.#state.points -= upgrade.cost;
+    this.#changePoints(-upgrade.cost);
     this.#state.upgrades.push(id);
     return true;
   }
@@ -60,6 +63,11 @@ export class Game {
   /** Advances everything that happens over time. Add time-based systems here. */
   tick(dtMs: number): void {
     this.#advanceListExit(dtMs);
+  }
+
+  #changePoints(amount: number): void {
+    this.#state.points += amount;
+    this.onPointsChange(amount);
   }
 
   #advanceListExit(dtMs: number): void {

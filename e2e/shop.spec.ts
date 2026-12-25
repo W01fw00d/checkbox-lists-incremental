@@ -1,7 +1,18 @@
 import { UPGRADES } from "../src/content";
-import { expect, test } from "./game-page";
+import { expect, test, type GamePage } from "./game-page";
 
 const ROOT = "A pen that works";
+
+/** The space between the two closest upgrades, in pixels. Negative if they overlap. */
+function smallestGap(game: GamePage): Promise<number> {
+  return game.upgrades.evaluateAll((upgrades) => {
+    const circles = upgrades.map((upgrade) => upgrade.getBoundingClientRect());
+    const gaps = circles.flatMap((a, i) =>
+      circles.slice(i + 1).map((b) => Math.hypot(a.x - b.x, a.y - b.y) - a.width)
+    );
+    return Math.min(...gaps);
+  });
+}
 
 test("the sidebar switches between the lists and the shop", async ({ game }) => {
   await game.open();
@@ -70,14 +81,7 @@ for (const [name, viewport] of Object.entries({
       for (const upgrade of await game.upgrades.all()) {
         await expect(upgrade).toBeInViewport({ ratio: 1 });
       }
-      const gap = await game.upgrades.evaluateAll((upgrades) => {
-        const circles = upgrades.map((upgrade) => upgrade.getBoundingClientRect());
-        const gaps = circles.flatMap((a, i) =>
-          circles.slice(i + 1).map((b) => Math.hypot(a.x - b.x, a.y - b.y) - a.width)
-        );
-        return Math.min(...gaps);
-      });
-      expect(gap, "space between upgrades").toBeGreaterThan(4);
+      expect(await smallestGap(game), "space between upgrades").toBeGreaterThan(4);
       await expect(game.page.locator("#shop-details")).toBeInViewport({ ratio: 1 });
       const overflow = await game.page.evaluate(() => {
         const { scrollWidth, scrollHeight, clientWidth, clientHeight } = document.documentElement;
@@ -85,6 +89,37 @@ for (const [name, viewport] of Object.entries({
       });
       expect(overflow, "horizontal and vertical overflow").toEqual([0, 0]);
       await game.page.screenshot({ path: testInfo.outputPath("complete.png") });
+    });
+  });
+}
+
+for (const [name, viewport] of Object.entries({
+  "short window": { width: 1330, height: 550 },
+  "short and narrow window": { width: 600, height: 400 },
+  "small phone": { width: 320, height: 568 },
+  "phone on its side": { width: 812, height: 375 },
+})) {
+  test.describe(name, () => {
+    test.use({ viewport });
+
+    test("upgrades don't overlap", async ({ game }, testInfo) => {
+      await game.page.emulateMedia({ reducedMotion: "reduce" });
+      await game.open("/?debug");
+      await game.getUpgrades(UPGRADES.map(({ title }) => title));
+      await game.shopButton.click();
+      await expect(game.upgrades).toHaveCount(UPGRADES.length);
+
+      expect(await smallestGap(game), "space between upgrades").toBeGreaterThan(4);
+      const textOverflow = await game.upgrades.evaluateAll((upgrades) =>
+        Math.max(...upgrades.map(({ scrollWidth, clientWidth }) => scrollWidth - clientWidth))
+      );
+      expect(textOverflow, "text wider than its upgrade").toBe(0);
+      const overflow = await game.page.evaluate(() => {
+        const { scrollWidth, clientWidth } = document.documentElement;
+        return scrollWidth - clientWidth;
+      });
+      expect(overflow, "horizontal overflow").toBe(0);
+      await game.page.screenshot({ path: testInfo.outputPath("shop.png"), fullPage: true });
     });
   });
 }

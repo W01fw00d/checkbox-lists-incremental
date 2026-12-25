@@ -1,7 +1,7 @@
 import type { Ability, UpgradeContent } from "../../content";
 import { upgradeStatus, type GameState, type UpgradeStatus } from "../../core";
 import { formatNumber, getElement } from "../dom";
-import { layoutTree } from "./tree-layout";
+import { layoutTree, smallestDistance } from "./tree-layout";
 import "./shop.css";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
@@ -25,6 +25,7 @@ export function createShop(
   const treeEl = getElement("shop-tree");
   const detailsEl = getElement("shop-details");
   const positions = layoutTree(upgrades);
+  treeEl.style.setProperty("--distance", String(smallestDistance([...positions.values()])));
 
   const linesEl = document.createElementNS(SVG_NS, "svg");
   linesEl.setAttribute("viewBox", "-1 -1 2 2");

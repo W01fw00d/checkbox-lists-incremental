@@ -7,13 +7,26 @@
   margin: 0;
 }
 
+/*
+ * shop.ts sets --distance: how far apart the two closest upgrades are, when the
+ * outer ring has a radius of 1. An upgrade can take up --node-share of the width
+ * of the tree and still leave a gap of 12% of its size.
+ */
 #shop-tree {
-  --node: 4.25rem;
+  --node-share: var(--distance) / (2 * 1.12 + var(--distance));
+  container-type: inline-size;
   position: relative;
-  /* Leaves room for the score above and the details below. */
-  width: min(100%, 34rem, max(18rem, 100dvh - 19rem));
+  /*
+   * Leaves room for the score above and the details below. In a short window the
+   * page scrolls instead, once the upgrades are down to 3rem.
+   */
+  width: min(100%, max(3rem / (var(--node-share)), min(34rem, 100dvh - 19rem)));
   aspect-ratio: 1;
   margin: 1rem auto;
+}
+
+#shop-tree > * {
+  --node: min(4.25rem, 100cqw * var(--node-share));
 }
 
 /* The centers of the outer ring sit half a node inside the edge, for lines and nodes alike. */
@@ -70,12 +83,13 @@
 }
 
 .upgrade-gain {
-  font-size: 1.375rem;
+  font-size: max(1.125rem, var(--node) * 0.32);
   font-weight: 700;
 }
 
 .upgrade-cost {
-  font-size: 0.8125rem;
+  /* The middle value keeps the text inside the smallest upgrades. */
+  font-size: max(min(0.6875rem, var(--node) * 0.24), var(--node) * 0.19);
 }
 
 /* Tall enough for the longest description, so the page doesn't jump. */
@@ -83,20 +97,6 @@
   display: flex;
   flex-direction: column;
   min-height: 4.2em;
-}
-
-@media (max-width: 30rem) {
-  #shop-tree {
-    --node: 3rem;
-  }
-
-  .upgrade-gain {
-    font-size: 1.125rem;
-  }
-
-  .upgrade-cost {
-    font-size: 0.6875rem;
-  }
 }
 
 @keyframes reveal {

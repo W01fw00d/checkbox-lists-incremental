@@ -38,3 +38,11 @@ export function layoutTree(upgrades: readonly UpgradeContent[]): Map<string, Pos
     })
   );
 }
+
+/** The distance between the two closest positions. */
+export function smallestDistance(positions: readonly Position[]): number {
+  const distances = positions.flatMap((a, index) =>
+    positions.slice(index + 1).map((b) => Math.hypot(a.x - b.x, a.y - b.y))
+  );
+  return Math.min(2, ...distances);
+}

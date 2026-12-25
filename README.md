@@ -2,6 +2,8 @@
 
 An incremental game about checking off absurd lists.
 
+Play it at https://w01fw00d.github.io/checkbox-lists-incremental/
+
 ## Commands
 
 ```sh

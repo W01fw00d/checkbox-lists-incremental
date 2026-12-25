@@ -168,7 +168,7 @@ export class Game {
   #completeItem(item: ListItem, multiplier: number, mouse?: number): void {
     this.#count(mouse === undefined ? "checks" : "mouse-checks");
     if (item.golden) this.#count("golden");
-    const points = pointsPerCheck(this.#state, this.#upgrades.values());
+    const points = pointsPerCheck(this.#state, this.#upgrades.values(), this.#achievements);
     this.#changePoints(points * multiplier * (item.golden ? GOLDEN_MULTIPLIER : 1), mouse);
   }
 

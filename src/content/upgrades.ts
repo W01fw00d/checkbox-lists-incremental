@@ -16,6 +16,9 @@ export type Ability =
   | "orderly-mice"
   | "quote-mice";
 
+/** Things that the player collects. For upgrades, each level counts. */
+export type Collection = "upgrades" | "quotes" | "achievements";
+
 /** What the player gets for buying an upgrade once. */
 export interface UpgradeLevel {
   readonly description: string;
@@ -35,6 +38,8 @@ export interface UpgradeContent extends UpgradeLevel {
   readonly alsoNeeds?: string;
   /** Points that each level adds to every checkbox checked from then on. */
   readonly pointsPerCheck: number;
+  /** Adds one more of those points for every so many things the player has. */
+  readonly pointFor?: { readonly every: number; readonly of: Collection };
   readonly ability?: Ability;
 }
 
@@ -172,6 +177,35 @@ export const UPGRADES: readonly UpgradeContent[] = [
     ],
     parentId: "special-orders",
     pointsPerCheck: 4,
+  },
+  {
+    id: "loyalty-card",
+    title: "Loyalty card",
+    description: "+1 point per check for every 4 upgrades. The tenth coffee is still not free.",
+    cost: 500,
+    parentId: "career-growth",
+    pointsPerCheck: 0,
+    pointFor: { every: 4, of: "upgrades" },
+  },
+  {
+    id: "library-card",
+    title: "Library card",
+    description:
+      "+1 point per check for every 2 quotes. The books are read by nobody. They told me so.",
+    cost: 600,
+    parentId: "loyalty-card",
+    pointsPerCheck: 0,
+    pointFor: { every: 2, of: "quotes" },
+  },
+  {
+    id: "trophy-cabinet",
+    title: "Trophy cabinet",
+    description:
+      "+1 point per check for every 2 achievements. The glass is cleaner than the trophies.",
+    cost: 700,
+    parentId: "library-card",
+    pointsPerCheck: 0,
+    pointFor: { every: 2, of: "achievements" },
   },
 
   {

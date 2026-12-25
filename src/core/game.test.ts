@@ -7,6 +7,7 @@ import {
   UPGRADES,
   upgradeLevels,
   type Ability,
+  type Collection,
   type ListContent,
   type UpgradeContent,
 } from "../content";
@@ -18,6 +19,7 @@ import {
   currentItems,
   FAST_LIST_EXIT_MS,
   LIST_EXIT_MS,
+  pointsPerCheck,
   upgradeStatus,
 } from "./rules";
 import { isGameState } from "./saved-state";
@@ -308,6 +310,27 @@ describe("upgrades", () => {
     expect(game.buyUpgrade("root")).toBe(true);
     expect(game.buyUpgrade("root"), "there are only three").toBe(false);
     expect(game.state).toMatchObject({ points: 4, upgrades: { root: 3 } });
+  });
+
+  it("can give more points for the upgrades, quotes and achievements the player has", () => {
+    const { counters: _, ...rest } = newGame([makeList("a", 1)], []).state;
+    const state = {
+      ...rest,
+      quotes: ["a", "b", "c"],
+      counters: { checks: 100, lists: 1 }, // Three achievements.
+      upgrades: { root: 3, bonus: 1 },
+    };
+    const points = (of: Collection, every: number, bought = state) =>
+      pointsPerCheck(
+        bought,
+        [{ ...makeUpgrade("bonus", null), pointsPerCheck: 0, pointFor: { every, of } }],
+        ACHIEVEMENTS
+      );
+    expect(points("upgrades", 2)).toBe(1 + 2);
+    expect(points("upgrades", 5)).toBe(1);
+    expect(points("quotes", 2)).toBe(1 + 1);
+    expect(points("achievements", 1)).toBe(1 + 3);
+    expect(points("quotes", 1, { ...state, upgrades: { root: 3, bonus: 0 } })).toBe(1);
   });
 
   it("is hidden until its parent is bought", () => {

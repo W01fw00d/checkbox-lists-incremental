@@ -6,6 +6,7 @@ export {
   upgradeLevels,
   UPGRADES,
   type Ability,
+  type Collection,
   type UpgradeContent,
   type UpgradeLevel,
 } from "./upgrades";

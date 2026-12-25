@@ -12,6 +12,7 @@ export {
   nextLevel,
   ownedAbilities,
   pointsPerCheck,
+  pointsPerLevel,
   upgradeStatus,
   type UpgradeStatus,
 } from "./rules";

@@ -1,7 +1,13 @@
-import { upgradeLevels, type Ability, type UpgradeContent } from "../../content";
+import {
+  upgradeLevels,
+  type AchievementContent,
+  type Ability,
+  type UpgradeContent,
+} from "../../content";
 import {
   boughtLevel,
   nextLevel,
+  pointsPerLevel,
   upgradeStatus,
   type GameState,
   type UpgradeStatus,
@@ -36,6 +42,7 @@ const ABILITIES: Record<Ability, { readonly symbol: string; readonly label: stri
 /** Draws the upgrade tree. Returns a function that updates it to match the state. */
 export function createShop(
   upgrades: readonly UpgradeContent[],
+  achievements: readonly AchievementContent[],
   onBuy: (id: string) => void
 ): (state: Readonly<GameState>, freeUpgrades: boolean) => void {
   const treeEl = getElement("shop-tree");
@@ -64,10 +71,6 @@ export function createShop(
 
     const gain = document.createElement("span");
     gain.className = "upgrade-gain";
-    const { symbol, label } = upgrade.ability
-      ? ABILITIES[upgrade.ability]
-      : { symbol: `+${upgrade.pointsPerCheck}`, label: `+${upgrade.pointsPerCheck} per checkbox` };
-    gain.textContent = symbol;
     const cost = document.createElement("span");
     cost.className = "upgrade-cost";
     button.append(gain, cost);
@@ -105,12 +108,13 @@ export function createShop(
     return {
       upgrade,
       button,
+      gain,
       cost,
       levels,
       progress,
       lines,
-      label,
       level: undefined as number | undefined,
+      points: undefined as number | undefined,
       status: undefined as UpgradeStatus | undefined,
       free: false,
     };
@@ -137,14 +141,27 @@ export function createShop(
   return (state, freeUpgrades) => {
     shownState = state;
     for (const node of nodes) {
-      const { upgrade, button, cost, levels, progress, lines, label } = node;
+      const { upgrade, button, gain, cost, levels, progress, lines } = node;
       const status = upgradeStatus(upgrade, state, freeUpgrades);
       const level = boughtLevel(upgrade, state);
-      if (status === node.status && level === node.level && freeUpgrades === node.free) continue;
+      const points = pointsPerLevel(upgrade, state, achievements);
+      if (
+        status === node.status &&
+        level === node.level &&
+        points === node.points &&
+        freeUpgrades === node.free
+      ) {
+        continue;
+      }
       node.level = level;
+      node.points = points;
       node.status = status;
       node.free = freeUpgrades;
 
+      const { symbol, label } = upgrade.ability
+        ? ABILITIES[upgrade.ability]
+        : { symbol: `+${points}`, label: `+${points} per checkbox` };
+      gain.textContent = symbol;
       const next = nextLevel(upgrade, state);
       const price = freeUpgrades ? "Free" : `${formatNumber(next?.cost ?? 0)} pts`;
       cost.textContent = next ? price : "Owned";

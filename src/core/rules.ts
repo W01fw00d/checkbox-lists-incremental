@@ -1,4 +1,11 @@
-import { upgradeLevels, type Ability, type UpgradeContent, type UpgradeLevel } from "../content";
+import {
+  upgradeLevels,
+  type AchievementContent,
+  type Ability,
+  type Collection,
+  type UpgradeContent,
+  type UpgradeLevel,
+} from "../content";
 import type { ActiveList, GameState, HiddenQuote, ListItem } from "./state";
 
 /** Points for checking an item before any upgrades. */
@@ -90,9 +97,44 @@ export function maxPages(
   return PAGE_THRESHOLDS.filter((threshold) => earned >= threshold).length;
 }
 
-export function pointsPerCheck(state: Bought, upgrades: Iterable<UpgradeContent>): number {
+type Progress = Pick<GameState, "upgrades" | "quotes" | "counters">;
+
+function countCollected(
+  collection: Collection,
+  { upgrades, quotes, counters }: Progress,
+  achievements: readonly AchievementContent[]
+): number {
+  switch (collection) {
+    case "upgrades":
+      return Object.values(upgrades).reduce((sum, level) => sum + level, 0);
+    case "quotes":
+      return quotes.length;
+    case "achievements":
+      return achievements.filter(({ counter, goal }) => (counters[counter] ?? 0) >= goal).length;
+  }
+}
+
+/** The points per check that each level of an upgrade gives now, or would give once bought. */
+export function pointsPerLevel(
+  { pointsPerCheck, pointFor }: UpgradeContent,
+  state: Progress,
+  achievements: readonly AchievementContent[]
+): number {
+  if (!pointFor) return pointsPerCheck;
+  const count = countCollected(pointFor.of, state, achievements);
+  return pointsPerCheck + Math.floor(count / pointFor.every);
+}
+
+export function pointsPerCheck(
+  state: Progress,
+  upgrades: Iterable<UpgradeContent>,
+  achievements: readonly AchievementContent[]
+): number {
   let points = BASE_POINTS_PER_CHECK;
-  for (const upgrade of upgrades) points += upgrade.pointsPerCheck * boughtLevel(upgrade, state);
+  for (const upgrade of upgrades) {
+    const level = boughtLevel(upgrade, state);
+    if (level > 0) points += level * pointsPerLevel(upgrade, state, achievements);
+  }
   return points;
 }
 

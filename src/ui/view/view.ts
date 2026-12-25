@@ -45,8 +45,8 @@ export function createView(
   setUpNavigation();
   setUpOptions(handlers.onDeleteSave);
   if (debug) setUpDevOptions(handlers.onFreeUpgradesChange);
-  const updateShop = createShop(upgrades, handlers.onBuy);
-  const updateStats = createStats(upgrades);
+  const updateShop = createShop(upgrades, achievements, handlers.onBuy);
+  const updateStats = createStats(upgrades, achievements);
   const updateQuotes = createQuotes(quotes);
   const achievementsPage = createAchievements(achievements);
   const mice = createMice(slotEl);

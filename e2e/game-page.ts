@@ -1,9 +1,14 @@
 import { test as base, expect, type Locator, type Page } from "@playwright/test";
-import { TRAPS } from "../src/content";
+import { TRAPS, upgradeLevels, UPGRADES } from "../src/content";
 import { LIST_EXIT_MS } from "../src/core";
 
 const escapeRegExp = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const TRAP = new RegExp(TRAPS.map(escapeRegExp).join("|"));
+
+/** The title of every upgrade, repeated for each of its levels, in an order that can be bought. */
+export const EVERY_LEVEL = UPGRADES.flatMap((upgrade) =>
+  upgradeLevels(upgrade).map(() => upgrade.title)
+);
 
 export class GamePage {
   readonly points: Locator;
@@ -71,7 +76,7 @@ export class GamePage {
 
   upgrade(title: string): Locator {
     return this.upgrades.and(
-      this.page.getByRole("button", { name: new RegExp(`^${escapeRegExp(title)}:`) })
+      this.page.getByRole("button", { name: new RegExp(`^${escapeRegExp(title)}( \\d/\\d)?:`) })
     );
   }
 

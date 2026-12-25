@@ -5,6 +5,7 @@ import {
   QUOTES,
   TRAPS,
   UPGRADES,
+  upgradeLevels,
   type Ability,
   type ListContent,
   type UpgradeContent,
@@ -285,8 +286,28 @@ describe("upgrades", () => {
 
     game.buyUpgrade("root");
     expect(game.buyUpgrade("root")).toBe(false);
-    expect(game.state).toMatchObject({ points: 2, upgrades: ["root"] });
+    expect(game.state).toMatchObject({ points: 2, upgrades: { root: 1 } });
     expect(game.buyUpgrade("child")).toBe(true);
+  });
+
+  it("can have several levels, each with its own cost, and the first one reveals others", () => {
+    const levels = [
+      { description: "", cost: 3 },
+      { description: "", cost: 4 },
+    ];
+    const game = newGame([makeList("a", 30)], [{ ...root, moreLevels: levels }, child]);
+    for (let i = 0; i < 2; i++) game.checkItem(i);
+    expect(game.buyUpgrade("root")).toBe(true);
+    expect(upgradeStatus(child, game.state)).toBe("unaffordable");
+    expect(game.buyUpgrade("root"), "the second level costs more").toBe(false);
+    game.checkItem(2);
+    expect(game.buyUpgrade("root")).toBe(true);
+    expect(game.state).toMatchObject({ points: 1, upgrades: { root: 2 } });
+    game.checkItem(3);
+    expect(game.state.points).toBe(1 + 7);
+    expect(game.buyUpgrade("root")).toBe(true);
+    expect(game.buyUpgrade("root"), "there are only three").toBe(false);
+    expect(game.state).toMatchObject({ points: 4, upgrades: { root: 3 } });
   });
 
   it("is hidden until its parent is bought", () => {
@@ -381,8 +402,11 @@ it("gives upgrades for free in that mode, but still in order", () => {
   game.onPointsChange = (amount) => changes.push(amount);
   game.freeUpgrades = true;
 
-  expect(game.buyUpgrade("strong-coffee")).toBe(false);
-  for (const { id } of UPGRADES) expect(game.buyUpgrade(id), id).toBe(true);
+  expect(game.buyUpgrade("office-comforts")).toBe(false);
+  for (const upgrade of UPGRADES) {
+    for (const _ of upgradeLevels(upgrade)) expect(game.buyUpgrade(upgrade.id)).toBe(true);
+    expect(game.buyUpgrade(upgrade.id), upgrade.id).toBe(false);
+  }
   expect(game.state.points).toBe(0);
   expect(changes).toEqual([]);
 });
@@ -426,7 +450,8 @@ describe("saving", () => {
       {},
       { ...saved, points: "1" },
       { ...saved, points: -1 },
-      { ...saved, upgrades: [1] },
+      { ...saved, upgrades: ["mouse"] },
+      { ...saved, upgrades: { mouse: "1" } },
       { ...saved, queue: undefined },
       { ...saved, list: { ...saved.list, pages: [] } },
       { ...saved, list: { ...saved.list, pages: [[]] } },
@@ -446,7 +471,7 @@ describe("saving", () => {
     const { serial } = game.state.list;
     completeList(game);
     game.reset();
-    expect(game.state).toMatchObject({ points: 0, upgrades: [], list: { exitMsLeft: null } });
+    expect(game.state).toMatchObject({ points: 0, upgrades: {}, list: { exitMsLeft: null } });
     expect(game.state.list.serial).toBeGreaterThan(serial);
     expect(currentItems(game.state.list).some(({ boxes }) => boxes[0])).toBe(false);
   });
@@ -468,7 +493,11 @@ it.each([
 ])("reveals %s only once both %s and %s are bought", (id, first, second) => {
   const { state } = newGame(LISTS, []);
   const upgrade = UPGRADES.find((each) => each.id === id)!;
-  const status = (...upgrades: string[]) => upgradeStatus(upgrade, { ...state, upgrades });
+  const status = (...upgrades: string[]) =>
+    upgradeStatus(upgrade, {
+      ...state,
+      upgrades: Object.fromEntries(upgrades.map((id) => [id, 1])),
+    });
   expect(status(first)).toBe("hidden");
   expect(status(second)).toBe("hidden");
   expect(status(first, second)).toBe("unaffordable");

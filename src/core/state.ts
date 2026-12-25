@@ -51,8 +51,8 @@ export interface GameState {
   list: ActiveList;
   /** Content ids still to be shown before the next reshuffle. */
   queue: string[];
-  /** Ids of the upgrades bought so far. */
-  upgrades: string[];
+  /** Upgrade ids -> how many of their levels are bought. Missing ones aren't bought at all. */
+  upgrades: Record<string, number>;
   mice: Mouse[];
   /** Ids of the quotes saved so far. */
   quotes: string[];

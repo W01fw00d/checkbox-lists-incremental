@@ -1,6 +1,6 @@
-import { TRAPS, UPGRADES } from "../src/content";
+import { TRAPS } from "../src/content";
 import { LIST_EXIT_MS } from "../src/core";
-import { expect, test } from "./game-page";
+import { EVERY_LEVEL, expect, test } from "./game-page";
 
 test.use({ lists: "hardest" });
 
@@ -47,7 +47,7 @@ for (const [name, viewport] of Object.entries({
     test("pages follow each other, and fit on screen", async ({ game }, testInfo) => {
       await game.page.emulateMedia({ reducedMotion: "reduce" });
       await game.openPaused("/?debug");
-      await game.getUpgrades(UPGRADES.map(({ title }) => title));
+      await game.getUpgrades(EVERY_LEVEL);
       await game.finishList();
 
       const title = await game.listTitle();

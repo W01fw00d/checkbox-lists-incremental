@@ -1,6 +1,5 @@
-import { UPGRADES } from "../src/content";
 import { FAST_LIST_EXIT_MS } from "../src/core";
-import { expect, test, type GamePage } from "./game-page";
+import { EVERY_LEVEL, expect, test, type GamePage } from "./game-page";
 
 const devButton = (game: GamePage) => game.page.getByRole("button", { name: "Dev options" });
 
@@ -28,8 +27,8 @@ test("upgrades can be made free, and paid again", async ({ game }, testInfo) => 
 
   await makeUpgradesFree(game); // Switches it off again.
   await game.shopButton.click();
-  await expect(game.upgrade("Strong coffee")).toContainText("30 pts");
-  await expect(game.upgrade("Strong coffee")).toHaveAttribute("aria-disabled", "true");
+  await expect(game.upgrade("Office comforts")).toContainText("30 pts");
+  await expect(game.upgrade("Office comforts")).toHaveAttribute("aria-disabled", "true");
 });
 
 test.describe("with every upgrade", () => {
@@ -39,7 +38,7 @@ test.describe("with every upgrade", () => {
     await game.open("/?debug");
     const small = (await game.checkboxes.first().boundingBox())!;
     const smallCard = (await game.card.boundingBox())!;
-    await game.getUpgrades(UPGRADES.map(({ title }) => title));
+    await game.getUpgrades(EVERY_LEVEL);
 
     const big = (await game.checkboxes.first().boundingBox())!;
     expect(big.width).toBeGreaterThan(small.width);

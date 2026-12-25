@@ -16,19 +16,30 @@ export type Ability =
   | "orderly-mice"
   | "quote-mice";
 
-export interface UpgradeContent {
+/** What the player gets for buying an upgrade once. */
+export interface UpgradeLevel {
+  readonly description: string;
+  readonly cost: number;
+}
+
+/** An upgrade, with its first level. */
+export interface UpgradeContent extends UpgradeLevel {
   /** Stable and unique: game state refers to upgrades by id. */
   readonly id: string;
   readonly title: string;
-  readonly description: string;
-  readonly cost: number;
+  /** For upgrades that can be bought several times: the levels after the first, in order. */
+  readonly moreLevels?: readonly UpgradeLevel[];
   /** The upgrade that reveals this one once bought, or null for the center of the tree. */
   readonly parentId: string | null;
   /** Another upgrade that has to be bought too, before this one is revealed. */
   readonly alsoNeeds?: string;
-  /** Points added to every checkbox checked from then on. */
+  /** Points that each level adds to every checkbox checked from then on. */
   readonly pointsPerCheck: number;
   readonly ability?: Ability;
+}
+
+export function upgradeLevels(upgrade: UpgradeContent): readonly UpgradeLevel[] {
+  return [upgrade, ...(upgrade.moreLevels ?? [])];
 }
 
 /**
@@ -62,16 +73,6 @@ export const UPGRADES: readonly UpgradeContent[] = [
     parentId: "red-traps",
     pointsPerCheck: 0,
     ability: "golden-items",
-  },
-
-  {
-    id: "better-page-bonus",
-    title: "Better stapler",
-    description: "Every page after the first counts double for the bonus.",
-    cost: 300,
-    parentId: "working-pen",
-    pointsPerCheck: 0,
-    ability: "better-page-bonus",
   },
 
   {
@@ -112,6 +113,78 @@ export const UPGRADES: readonly UpgradeContent[] = [
   },
 
   {
+    id: "office-comforts",
+    title: "Office comforts",
+    description: "Strong coffee. You can now hear colours and tick boxes.",
+    cost: 30,
+    moreLevels: [
+      { description: "Finger stretches. Warm up before any serious admin.", cost: 40 },
+      {
+        description: "Ergonomic chair. Has eleven levers. Nobody knows what nine of them do.",
+        cost: 50,
+      },
+      {
+        description:
+          "Motivational poster. A kitten on a branch. It believes in you, or it is stuck.",
+        cost: 60,
+      },
+    ],
+    parentId: "working-pen",
+    pointsPerCheck: 1,
+  },
+  {
+    id: "unfair-advantages",
+    title: "Unfair advantages",
+    description: "Coffee for the coffee. It was looking tired.",
+    cost: 120,
+    moreLevels: [
+      { description: "Decaf for your enemies. You're not faster. They're slower.", cost: 150 },
+      {
+        description: "Personal trainer for thumbs. Shouts at them, but in a supportive way.",
+        cost: 180,
+      },
+    ],
+    parentId: "office-comforts",
+    pointsPerCheck: 2,
+  },
+  {
+    id: "special-orders",
+    title: "Special orders",
+    description: "Spare index finger. No receipt, no questions.",
+    cost: 220,
+    moreLevels: [
+      {
+        description: "The tenth lever. Pulled it. Something in another building moved.",
+        cost: 260,
+      },
+      { description: "Small throne. Technically still office furniture.", cost: 300 },
+    ],
+    parentId: "unfair-advantages",
+    pointsPerCheck: 3,
+  },
+  {
+    id: "career-growth",
+    title: "Career growth",
+    description: "Slightly higher branch. The kitten has been promoted.",
+    cost: 350,
+    moreLevels: [
+      { description: "Poster of you. Now the kitten has someone to look up to.", cost: 400 },
+    ],
+    parentId: "special-orders",
+    pointsPerCheck: 4,
+  },
+
+  {
+    id: "better-page-bonus",
+    title: "Better stapler",
+    description: "Every page after the first counts double for the bonus.",
+    cost: 300,
+    parentId: "working-pen",
+    pointsPerCheck: 0,
+    ability: "better-page-bonus",
+  },
+
+  {
     id: "skip-checked",
     title: "Tab key with ambition",
     description: "Tab jumps over the checked items. It has places to be.",
@@ -119,103 +192,6 @@ export const UPGRADES: readonly UpgradeContent[] = [
     parentId: "working-pen",
     pointsPerCheck: 0,
     ability: "skip-checked",
-  },
-
-  {
-    id: "strong-coffee",
-    title: "Strong coffee",
-    description: "You can now hear colours and tick boxes.",
-    cost: 30,
-    parentId: "working-pen",
-    pointsPerCheck: 1,
-  },
-  {
-    id: "finger-stretches",
-    title: "Finger stretches",
-    description: "Warm up before any serious admin.",
-    cost: 40,
-    parentId: "strong-coffee",
-    pointsPerCheck: 1,
-  },
-  {
-    id: "ergonomic-chair",
-    title: "Ergonomic chair",
-    description: "Has eleven levers. Nobody knows what nine of them do.",
-    cost: 50,
-    parentId: "finger-stretches",
-    pointsPerCheck: 1,
-  },
-  {
-    id: "motivational-poster",
-    title: "Motivational poster",
-    description: "A kitten on a branch. It believes in you, or it is stuck.",
-    cost: 60,
-    parentId: "ergonomic-chair",
-    pointsPerCheck: 1,
-  },
-  {
-    id: "coffee-for-coffee",
-    title: "Coffee for the coffee",
-    description: "It was looking tired.",
-    cost: 120,
-    parentId: "motivational-poster",
-    pointsPerCheck: 2,
-  },
-  {
-    id: "enemy-decaf",
-    title: "Decaf for your enemies",
-    description: "You're not faster. They're slower.",
-    cost: 150,
-    parentId: "coffee-for-coffee",
-    pointsPerCheck: 2,
-  },
-  {
-    id: "thumb-trainer",
-    title: "Personal trainer for thumbs",
-    description: "Shouts at them, but in a supportive way.",
-    cost: 180,
-    parentId: "enemy-decaf",
-    pointsPerCheck: 2,
-  },
-  {
-    id: "spare-finger",
-    title: "Spare index finger",
-    description: "No receipt, no questions.",
-    cost: 220,
-    parentId: "thumb-trainer",
-    pointsPerCheck: 3,
-  },
-  {
-    id: "chair-tenth-lever",
-    title: "The tenth lever",
-    description: "Pulled it. Something in another building moved.",
-    cost: 260,
-    parentId: "spare-finger",
-    pointsPerCheck: 3,
-  },
-  {
-    id: "small-throne",
-    title: "Small throne",
-    description: "Technically still office furniture.",
-    cost: 300,
-    parentId: "chair-tenth-lever",
-    pointsPerCheck: 3,
-  },
-  {
-    id: "higher-branch",
-    title: "Slightly higher branch",
-    description: "The kitten has been promoted.",
-    cost: 350,
-    parentId: "small-throne",
-    pointsPerCheck: 4,
-  },
-  {
-    id: "poster-of-you",
-    title: "Poster of you",
-    description: "Now the kitten has someone to look up to.",
-    cost: 400,
-    parentId: "higher-branch",
-    pointsPerCheck: 4,
   },
 
   {
@@ -240,9 +216,13 @@ export const UPGRADES: readonly UpgradeContent[] = [
 
   {
     id: "mouse",
-    title: "A mouse",
+    title: "Automatic mice",
     description: "Clicks a box every 3 seconds. Falls for the odd trap.",
     cost: 150,
+    moreLevels: [
+      { description: "The first one looked lonely.", cost: 400 },
+      { description: "Nobody bought this one. It just came.", cost: 800 },
+    ],
     parentId: "working-pen",
     pointsPerCheck: 0,
     ability: "auto-mouse",
@@ -266,24 +246,6 @@ export const UPGRADES: readonly UpgradeContent[] = [
     alsoNeeds: "fix-typos",
     pointsPerCheck: 0,
     ability: "careful-mice",
-  },
-  {
-    id: "second-mouse",
-    title: "A second mouse",
-    description: "The first one looked lonely.",
-    cost: 400,
-    parentId: "mouse",
-    pointsPerCheck: 0,
-    ability: "auto-mouse",
-  },
-  {
-    id: "third-mouse",
-    title: "A third mouse",
-    description: "Nobody bought this one. It just came.",
-    cost: 800,
-    parentId: "second-mouse",
-    pointsPerCheck: 0,
-    ability: "auto-mouse",
   },
   {
     id: "orderly-mice",

@@ -1,4 +1,4 @@
-import type { Ability, UpgradeContent } from "../content";
+import { upgradeLevels, type Ability, type UpgradeContent, type UpgradeLevel } from "../content";
 import type { ActiveList, GameState, HiddenQuote, ListItem } from "./state";
 
 /** Points for checking an item before any upgrades. */
@@ -65,59 +65,68 @@ export function isPageComplete(items: readonly ListItem[]): boolean {
   return items.every((item) => item.trap || isChecked(item));
 }
 
+type Bought = Pick<GameState, "upgrades">;
+
+/** How many levels of an upgrade are bought. */
+export function boughtLevel({ id }: UpgradeContent, { upgrades }: Bought): number {
+  return upgrades[id] ?? 0;
+}
+
+/** The level that can be bought next, or undefined once all of them are. */
+export function nextLevel(upgrade: UpgradeContent, state: Bought): UpgradeLevel | undefined {
+  return upgradeLevels(upgrade)[boughtLevel(upgrade, state)];
+}
+
 /** The most pages a new list can have now. Points already spent on upgrades count too. */
 export function maxPages(
-  { points, upgrades: bought }: Pick<GameState, "points" | "upgrades">,
+  state: Pick<GameState, "points" | "upgrades">,
   upgrades: Iterable<UpgradeContent>
 ): number {
-  let earned = points;
-  for (const { id, cost } of upgrades) if (bought.includes(id)) earned += cost;
+  let earned = state.points;
+  for (const upgrade of upgrades) {
+    const bought = upgradeLevels(upgrade).slice(0, boughtLevel(upgrade, state));
+    for (const { cost } of bought) earned += cost;
+  }
   return PAGE_THRESHOLDS.filter((threshold) => earned >= threshold).length;
 }
 
-export function pointsPerCheck(
-  { upgrades: bought }: Readonly<GameState>,
-  upgrades: Iterable<UpgradeContent>
-): number {
+export function pointsPerCheck(state: Bought, upgrades: Iterable<UpgradeContent>): number {
   let points = BASE_POINTS_PER_CHECK;
-  for (const upgrade of upgrades) {
-    if (bought.includes(upgrade.id)) points += upgrade.pointsPerCheck;
-  }
+  for (const upgrade of upgrades) points += upgrade.pointsPerCheck * boughtLevel(upgrade, state);
   return points;
 }
 
 /** Everything the bought upgrades allow, besides giving more points. */
-export function ownedAbilities(
-  { upgrades: bought }: Pick<GameState, "upgrades">,
-  upgrades: Iterable<UpgradeContent>
-): Set<Ability> {
+export function ownedAbilities(state: Bought, upgrades: Iterable<UpgradeContent>): Set<Ability> {
   const abilities = new Set<Ability>();
-  for (const { id, ability } of upgrades) {
-    if (ability && bought.includes(id)) abilities.add(ability);
+  for (const upgrade of upgrades) {
+    if (upgrade.ability && boughtLevel(upgrade, state) > 0) abilities.add(upgrade.ability);
   }
   return abilities;
 }
 
-export function mouseCount(
-  { upgrades: bought }: Pick<GameState, "upgrades">,
-  upgrades: Iterable<UpgradeContent>
-): number {
-  return [...upgrades].filter(({ id, ability }) => ability === "auto-mouse" && bought.includes(id))
-    .length;
+/** Every level of the upgrade for mice is one more. */
+export function mouseCount(state: Bought, upgrades: Iterable<UpgradeContent>): number {
+  let count = 0;
+  for (const upgrade of upgrades) {
+    if (upgrade.ability === "auto-mouse") count += boughtLevel(upgrade, state);
+  }
+  return count;
 }
 
-/** Hidden upgrades can't be seen or bought until the ones they need are bought. */
+/** Hidden upgrades can't be seen or bought until the ones they need have at least one level. */
 export type UpgradeStatus = "hidden" | "unaffordable" | "affordable" | "owned";
 
 export function upgradeStatus(
-  { id, parentId, alsoNeeds, cost }: UpgradeContent,
-  { points, upgrades: bought }: Readonly<GameState>,
+  upgrade: UpgradeContent,
+  state: Readonly<GameState>,
   freeUpgrades = false
 ): UpgradeStatus {
-  if (bought.includes(id)) return "owned";
-  if (parentId !== null && !bought.includes(parentId)) return "hidden";
-  if (alsoNeeds !== undefined && !bought.includes(alsoNeeds)) return "hidden";
-  return freeUpgrades || points >= cost ? "affordable" : "unaffordable";
+  const next = nextLevel(upgrade, state);
+  if (!next) return "owned";
+  const needed = [upgrade.parentId, upgrade.alsoNeeds];
+  if (needed.some((id) => id && !state.upgrades[id])) return "hidden";
+  return freeUpgrades || state.points >= next.cost ? "affordable" : "unaffordable";
 }
 
 export function canBuyUpgrade(

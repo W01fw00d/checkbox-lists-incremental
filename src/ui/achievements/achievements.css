@@ -1,0 +1,76 @@
+#achievements {
+  max-width: 34rem;
+  margin: 0 auto;
+}
+
+#achievements-list {
+  display: grid;
+  gap: 0.625rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+#achievements-list li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0 1rem;
+  padding: 0.75rem 1rem;
+  border: 2px dashed var(--faded);
+  border-radius: 4px;
+  background: var(--desk-dark);
+  color: var(--paper);
+}
+
+#achievements-list li.unlocked {
+  border: 2px solid var(--paper);
+  background: var(--paper);
+  color: var(--ink);
+}
+
+#achievements-list .progress {
+  white-space: nowrap;
+}
+
+#achievements-list .unlocked .progress {
+  color: var(--gain);
+  font-weight: 700;
+}
+
+#achievements-list .description {
+  grid-column: 1 / -1;
+  font-size: 1rem;
+}
+
+/* Over the page, but never in the way of a click. */
+#messages {
+  position: fixed;
+  bottom: 1rem;
+  left: 1rem;
+  right: 5rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  pointer-events: none;
+}
+
+#messages p {
+  margin: 0;
+  padding: 0.5rem 1rem;
+  border-radius: 4px;
+  background: var(--highlight);
+  box-shadow: 0 4px 12px rgb(0 0 0 / 0.35);
+  animation: message 5s both;
+}
+
+@keyframes message {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  5%,
+  90% {
+    opacity: 1;
+  }
+}

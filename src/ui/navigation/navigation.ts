@@ -5,6 +5,8 @@ import "./navigation.css";
 const VIEWS = {
   "show-lists": "list-slot",
   "show-shop": "shop",
+  "show-quotes": "quotes",
+  "show-achievements": "achievements",
   "show-stats": "stats",
   "show-options": "options",
   "show-dev-options": "dev-options",

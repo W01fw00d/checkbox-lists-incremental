@@ -18,8 +18,17 @@
         <div id="list-slot"></div>
 
         <section id="shop" aria-label="Shop" hidden>
-          <div id="shop-tree"></div>
+          <div id="shop-scroll"><div id="shop-tree"></div></div>
           <p id="shop-details">New upgrades appear around the ones you buy.</p>
+        </section>
+
+        <section id="quotes" aria-label="Quotes" hidden>
+          <p id="quotes-count"></p>
+          <ol id="quotes-story"></ol>
+        </section>
+
+        <section id="achievements" aria-label="Achievements" hidden>
+          <ul id="achievements-list"></ul>
         </section>
 
         <section id="stats" aria-label="Stats" hidden>
@@ -27,7 +36,7 @@
         </section>
 
         <section id="options" aria-label="Options" hidden>
-          <p>Your progress is saved in this browser after every check and purchase.</p>
+          <p>Your progress is saved in this browser. The mice only work while the game is open.</p>
           <button id="delete-save" class="button danger" type="button">Delete saved data</button>
         </section>
 
@@ -50,6 +59,18 @@
             <path d="M2 3h3l3 12h10l3-8H6" />
             <circle cx="9" cy="19.5" r="1.5" />
             <circle cx="17" cy="19.5" r="1.5" />
+          </svg>
+        </button>
+        <button id="show-quotes" type="button" aria-label="Quotes" title="Quotes">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M10 6c-4 1-6 4-6 8v4h6v-6H6M21 6c-4 1-6 4-6 8v4h6v-6h-4" />
+          </svg>
+        </button>
+        <button id="show-achievements" type="button" aria-label="Achievements" title="Achievements">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              d="M7 4h10v6a5 5 0 0 1-10 0zM7 6H3c0 4 2 5 4 5M17 6h4c0 4-2 5-4 5M12 15v5M8 20h8"
+            />
           </svg>
         </button>
         <button id="show-stats" type="button" aria-label="Stats" title="Stats">
@@ -78,10 +99,13 @@
       </nav>
     </div>
 
+    <div id="messages" role="status"></div>
+
     <dialog id="delete-dialog" aria-labelledby="delete-title" aria-describedby="delete-text">
       <h2 id="delete-title">Delete saved data?</h2>
       <p id="delete-text">
-        You will lose all your points and upgrades, and start again from zero. This can't be undone.
+        You will lose all your points, upgrades, quotes and achievements, and start again from zero.
+        This can't be undone.
       </p>
       <form method="dialog">
         <button class="button" autofocus>Cancel</button>

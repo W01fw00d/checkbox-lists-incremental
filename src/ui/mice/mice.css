@@ -1,0 +1,18 @@
+#list-slot {
+  position: relative;
+}
+
+.mouse {
+  position: absolute;
+  /* The tip of the arrow is at 3, 2 of 24. */
+  top: calc(-1.75rem * 2 / 24);
+  left: calc(-1.75rem * 3 / 24);
+  width: 1.75rem;
+  height: 1.75rem;
+  fill: var(--highlight);
+  stroke: var(--ink);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 2px 3px rgb(0 0 0 / 0.35));
+  pointer-events: none;
+}

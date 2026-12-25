@@ -1,3 +1,5 @@
+import type { Counter } from "../content";
+
 export interface ListItem {
   readonly text: string;
   /** Whether each of its checkboxes is checked. Most items have only one. */
@@ -6,6 +8,25 @@ export interface ListItem {
   readonly trap: boolean;
   /** Golden items give several times the points. */
   readonly golden: boolean;
+  /** The text with a typo, as the player sees it, or null without a typo to fix. */
+  typo: string | null;
+}
+
+/** A piece of the story among the items of a list. It isn't needed to complete the list. */
+export interface HiddenQuote {
+  readonly id: string;
+  /** Index of the page it is on. */
+  readonly page: number;
+  /** Index of the item it comes before, or the number of items if it comes last. */
+  readonly position: number;
+}
+
+/** A mouse that clicks by itself. */
+export interface Mouse {
+  /** Index of the item it is moving to, or null while there is nothing for it to do. */
+  target: number | null;
+  /** Time since it chose the target. */
+  movedMs: number;
 }
 
 export interface ActiveList {
@@ -14,6 +35,7 @@ export interface ActiveList {
   readonly contentId: string;
   readonly title: string;
   readonly pages: readonly (readonly ListItem[])[];
+  readonly quote: HiddenQuote | null;
   /** Index of the page being shown. */
   page: number;
   /** Time left before this page is replaced, or null while it still has items to check. */
@@ -28,4 +50,9 @@ export interface GameState {
   queue: string[];
   /** Ids of the upgrades bought so far. */
   upgrades: string[];
+  mice: Mouse[];
+  /** Ids of the quotes saved so far. */
+  quotes: string[];
+  /** Missing counters are at 0. */
+  counters: Partial<Record<Counter, number>>;
 }

@@ -10,13 +10,17 @@ const HOLD_MS = 500;
 const SVG_NS = "http://www.w3.org/2000/svg";
 
 const ABILITIES: Record<Ability, { readonly symbol: string; readonly label: string }> = {
-  "clickable-rows": { symbol: "↔", label: "whole rows can be clicked" },
   "bigger-checkboxes": { symbol: "☐", label: "bigger checkboxes" },
   "faster-lists": { symbol: "»", label: "completed lists disappear faster" },
   "red-traps": { symbol: "!", label: "traps are painted red" },
   "skip-checked": { symbol: "⇥", label: "Tab skips checked items" },
   "golden-items": { symbol: "★", label: "some items are golden" },
   "better-page-bonus": { symbol: "×", label: "better bonus for lists with pages" },
+  "fix-typos": { symbol: "✎", label: "texts can be edited to fix typos" },
+  "red-typos": { symbol: "Aa", label: "typos are painted red" },
+  "auto-mouse": { symbol: "➤", label: "one more mouse that clicks by itself" },
+  "careful-mice": { symbol: "abc", label: "mice leave typos alone" },
+  "clever-mice": { symbol: "IQ", label: "mice don't click on traps" },
   "collapse-checked": { symbol: "↑", label: "checked items collapse" },
 };
 
@@ -29,6 +33,12 @@ export function createShop(
   const detailsEl = getElement("shop-details");
   const positions = layoutTree(upgrades);
   treeEl.style.setProperty("--distance", String(smallestDistance([...positions.values()])));
+
+  // On a phone the tree is wider than the screen, so it opens at the first upgrade.
+  const scrollEl = getElement("shop-scroll");
+  new ResizeObserver(() => {
+    scrollEl.scrollLeft = (scrollEl.scrollWidth - scrollEl.clientWidth) / 2;
+  }).observe(scrollEl);
 
   const linesEl = document.createElementNS(SVG_NS, "svg");
   linesEl.setAttribute("viewBox", "-1 -1 2 2");
@@ -66,20 +76,22 @@ export function createShop(
     button.addEventListener("focus", () => showDetails(upgrade));
     treeEl.append(button);
 
-    const parent = upgrade.parentId === null ? undefined : positions.get(upgrade.parentId);
-    const line = parent && document.createElementNS(SVG_NS, "line");
-    if (line) {
-      line.setAttribute("x1", String(parent.x));
-      line.setAttribute("y1", String(parent.y));
+    const lines = [upgrade.parentId, upgrade.alsoNeeds].flatMap((id) => {
+      const from = id ? positions.get(id) : undefined;
+      if (!from) return [];
+      const line = document.createElementNS(SVG_NS, "line");
+      line.setAttribute("x1", String(from.x));
+      line.setAttribute("y1", String(from.y));
       line.setAttribute("x2", String(x));
       line.setAttribute("y2", String(y));
       linesEl.append(line);
-    }
+      return [line];
+    });
     return {
       upgrade,
       button,
       cost,
-      line,
+      lines,
       label,
       status: undefined as UpgradeStatus | undefined,
       free: false,
@@ -96,7 +108,7 @@ export function createShop(
 
   return (state, freeUpgrades) => {
     for (const node of nodes) {
-      const { upgrade, button, cost, line, label } = node;
+      const { upgrade, button, cost, lines, label } = node;
       const status = upgradeStatus(upgrade, state, freeUpgrades);
       if (status === node.status && freeUpgrades === node.free) continue;
       node.status = status;
@@ -109,7 +121,7 @@ export function createShop(
       // Not `disabled`, so its details can still be read with the keyboard.
       button.setAttribute("aria-disabled", String(status !== "affordable"));
       button.setAttribute("aria-label", `${upgrade.title}: ${label}, ${cost.textContent}`);
-      line?.classList.toggle("hidden", status === "hidden");
+      for (const line of lines) line.classList.toggle("hidden", status === "hidden");
     }
   };
 }

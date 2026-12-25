@@ -5,6 +5,7 @@ export {
   FAST_LIST_EXIT_MS,
   isChecked,
   LIST_EXIT_MS,
+  MOUSE_CLICK_MS,
   listExitMs,
   ownedAbilities,
   pointsPerCheck,
@@ -12,4 +13,4 @@ export {
   type UpgradeStatus,
 } from "./rules";
 export { isGameState } from "./saved-state";
-export type { ActiveList, GameState } from "./state";
+export type { ActiveList, GameState, ListItem, Mouse } from "./state";

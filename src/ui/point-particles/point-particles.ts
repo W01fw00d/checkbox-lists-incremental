@@ -6,13 +6,19 @@ interface Position {
   readonly y: number;
 }
 
-/** Returns a function that shows a change in points as a particle where the player just acted. */
-export function createPointParticles(): (amount: number) => void {
+/** Enough for any player. After a while in the background, the mice may earn a lot at once. */
+const MAX_PARTICLES = 40;
+
+/**
+ * Returns a function that shows a change in points as a particle, by default where the player
+ * just acted.
+ */
+export function createPointParticles(): (amount: number, position?: Position) => void {
   const getPosition = trackPlayer();
   const active = new Set<Position>();
 
-  return (amount) => {
-    const position = getPosition();
+  return (amount, position = getPosition()) => {
+    if (active.size >= MAX_PARTICLES) return;
     // Changes made at once, such as a check and its bonus, go side by side.
     const slot = [...active].filter(({ x, y }) => x === position.x && y === position.y).length;
 

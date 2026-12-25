@@ -1,27 +1,35 @@
-import { LISTS, TRAPS, UPGRADES } from "./content";
+import { ACHIEVEMENTS, LISTS, QUOTES, TRAPS, UPGRADES } from "./content";
 import { Game } from "./core";
 import { startLoop } from "./loop";
 import { deleteSave, loadGame, saveGame } from "./storage";
 import { createPointParticles } from "./ui/point-particles";
 import { createView } from "./ui/view";
 
-const game = new Game({ lists: LISTS, upgrades: UPGRADES, traps: TRAPS }, loadGame());
-game.onPointsChange = createPointParticles();
+const MICE_SAVE_INTERVAL_MS = 5000;
+
+const content = {
+  lists: LISTS,
+  upgrades: UPGRADES,
+  traps: TRAPS,
+  quotes: QUOTES,
+  achievements: ACHIEVEMENTS,
+};
+const game = new Game(content, loadGame());
 
 // Clicks are shown at once instead of waiting for the next frame. They are also saved at
-// once: only they make progress, and the state is small enough to write every time.
+// once, as the state is small enough to write every time.
+const act = (action: () => boolean): boolean => {
+  const accepted = action();
+  if (accepted) saveGame(game.state);
+  render();
+  return accepted;
+};
 const debug = new URLSearchParams(location.search).has("debug");
-const updateView = createView(UPGRADES, debug, {
-  onCheck: (index, box) => {
-    const accepted = game.checkItem(index, box);
-    if (accepted) saveGame(game.state);
-    render();
-    return accepted;
-  },
-  onBuy: (upgradeId) => {
-    if (game.buyUpgrade(upgradeId)) saveGame(game.state);
-    render();
-  },
+const view = createView(content, debug, {
+  onCheck: (index, box) => act(() => game.checkItem(index, box)),
+  onEdit: (index, text) => act(() => game.fixTypo(index, text)),
+  onSaveQuote: () => act(() => game.saveQuote()),
+  onBuy: (upgradeId) => act(() => game.buyUpgrade(upgradeId)),
   onDeleteSave: () => {
     deleteSave();
     game.reset();
@@ -32,7 +40,27 @@ const updateView = createView(UPGRADES, debug, {
     render();
   },
 });
-const render = () => updateView(game.state, game.freeUpgrades);
+const render = () => view.update(game.state, game.freeUpgrades);
+
+const showPoints = createPointParticles();
+let unsavedMice = false;
+game.onPointsChange = (amount, mouse) => {
+  if (mouse === undefined) return showPoints(amount);
+  unsavedMice = true;
+  const position = view.getMousePosition(mouse);
+  if (position) showPoints(amount, position);
+};
+game.onAchievement = view.announce;
+
+// The mice make progress all the time, so theirs is only saved now and then.
+const saveMice = () => {
+  if (unsavedMice) saveGame(game.state);
+  unsavedMice = false;
+};
+setInterval(saveMice, MICE_SAVE_INTERVAL_MS);
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) saveMice();
+});
 
 render();
 startLoop((dtMs) => game.tick(dtMs), render);

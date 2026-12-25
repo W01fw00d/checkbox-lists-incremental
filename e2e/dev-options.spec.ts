@@ -35,7 +35,7 @@ test("upgrades can be made free, and paid again", async ({ game }, testInfo) => 
 test.describe("with every upgrade", () => {
   test.use({ viewport: { width: 375, height: 812 } });
 
-  test("rows, checkboxes and completed lists change", async ({ game }, testInfo) => {
+  test("checkboxes and completed lists change", async ({ game }, testInfo) => {
     await game.open("/?debug");
     const small = (await game.checkboxes.first().boundingBox())!;
     const smallCard = (await game.card.boundingBox())!;
@@ -45,9 +45,7 @@ test.describe("with every upgrade", () => {
     expect(big.width).toBeGreaterThan(small.width);
     expect((await game.card.boundingBox())!.width).toBe(smallCard.width);
 
-    const row = game.card.getByRole("listitem").first();
-    const { width, height } = (await row.boundingBox())!;
-    await row.click({ position: { x: width - 5, y: height / 2 } });
+    await game.checkboxes.first().click();
     // Not found by role, as a checked item collapses.
     await expect(game.card.locator("input").first()).toBeChecked();
     await game.page.screenshot({ path: testInfo.outputPath("upgraded.png") });

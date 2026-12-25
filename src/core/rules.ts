@@ -18,6 +18,18 @@ export const MAX_BOXES = 3;
 export const GOLDEN_RATE = 0.05;
 export const GOLDEN_MULTIPLIER = 5;
 
+/** Share of the items that have a typo, once the upgrade for them is bought. */
+export const TYPO_RATE = 1 / 15;
+export const TYPO_MULTIPLIER = 3;
+
+/** Share of the lists that hide a quote, until all of them are saved. */
+export const QUOTE_RATE = 1 / 8;
+
+/** How long a mouse takes for every click. */
+export const MOUSE_CLICK_MS = 3000;
+/** How often a mouse goes for the trap, if there is one. */
+export const MOUSE_TRAP_RATE = 0.1;
+
 /** Points earned in total before lists can have one, two and three pages. */
 const PAGE_THRESHOLDS = [0, 100, 500];
 
@@ -80,15 +92,24 @@ export function ownedAbilities(
   return abilities;
 }
 
-/** Hidden upgrades can't be seen or bought until their parent is bought. */
+export function mouseCount(
+  { upgrades: bought }: Pick<GameState, "upgrades">,
+  upgrades: Iterable<UpgradeContent>
+): number {
+  return [...upgrades].filter(({ id, ability }) => ability === "auto-mouse" && bought.includes(id))
+    .length;
+}
+
+/** Hidden upgrades can't be seen or bought until the ones they need are bought. */
 export type UpgradeStatus = "hidden" | "unaffordable" | "affordable" | "owned";
 
 export function upgradeStatus(
-  { id, parentId, cost }: UpgradeContent,
+  { id, parentId, alsoNeeds, cost }: UpgradeContent,
   { points, upgrades: bought }: Readonly<GameState>,
   freeUpgrades = false
 ): UpgradeStatus {
   if (bought.includes(id)) return "owned";
   if (parentId !== null && !bought.includes(parentId)) return "hidden";
+  if (alsoNeeds !== undefined && !bought.includes(alsoNeeds)) return "hidden";
   return freeUpgrades || points >= cost ? "affordable" : "unaffordable";
 }

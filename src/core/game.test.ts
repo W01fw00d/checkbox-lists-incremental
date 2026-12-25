@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
+  ACHIEVEMENTS,
   LISTS,
+  QUOTES,
   TRAPS,
   UPGRADES,
   type Ability,
@@ -36,7 +38,12 @@ const newGame = (
   upgrades: readonly UpgradeContent[],
   saved?: GameState,
   random = plain
-) => new Game({ lists, upgrades, traps: TRAPS }, saved, random);
+) =>
+  new Game(
+    { lists, upgrades, traps: TRAPS, quotes: QUOTES, achievements: ACHIEVEMENTS },
+    saved,
+    random
+  );
 
 const completePage = (game: Game) =>
   currentItems(game.state.list).forEach(({ boxes, trap }, i) => {
@@ -159,7 +166,7 @@ describe("pages", () => {
     const list = {
       ...game.state.list,
       pages: long.pages.map((page) =>
-        page.map((text) => ({ text, boxes: [false], trap: false, golden: false }))
+        page.map((text) => ({ text, boxes: [false], trap: false, golden: false, typo: null }))
       ),
     };
     const playing = newGame([long], [], { ...game.state, points: 0, list });
@@ -313,7 +320,7 @@ describe("golden items", () => {
     game.buyUpgrade("u");
     game.tick(LIST_EXIT_MS);
     const [trap, item] = currentItems(game.state.list);
-    expect(trap).toMatchObject({ trap: true, golden: false });
+    expect(trap).toMatchObject({ trap: true, golden: false, typo: null });
     expect(item).toMatchObject({ trap: false, golden: true });
 
     const changes: number[] = [];
@@ -323,7 +330,13 @@ describe("golden items", () => {
   });
 
   it("appear about 1 in 20 times", () => {
-    const [items = []] = dealPages(makeList("a", 20_000), 1, [], true, Math.random);
+    const [items = []] = dealPages(
+      makeList("a", 20_000),
+      1,
+      [],
+      new Set(["golden-items"]),
+      Math.random
+    );
     const share = items.filter(({ golden }) => golden).length / items.length;
     expect(share).toBeGreaterThan(0.04);
     expect(share).toBeLessThan(0.06);
@@ -405,7 +418,7 @@ describe("saving", () => {
     const saved = saveAndLoad(newGame(lists, []));
     const stuck = {
       ...saved.list,
-      pages: [[{ text: "", boxes: [true], trap: false, golden: false }]],
+      pages: [[{ text: "", boxes: [true], trap: false, golden: false, typo: null }]],
     };
     for (const bad of [
       null,
@@ -419,6 +432,10 @@ describe("saving", () => {
       { ...saved, list: { ...saved.list, pages: [[]] } },
       { ...saved, list: { ...saved.list, page: 1 } },
       { ...saved, list: stuck },
+      { ...saved, mice: [{ target: "0", movedMs: 0 }] },
+      { ...saved, quotes: undefined },
+      { ...saved, counters: { checks: "1" } },
+      { ...saved, list: { ...saved.list, quote: {} } },
     ]) {
       expect(isGameState(bad), JSON.stringify(bad)).toBe(false);
     }
@@ -435,13 +452,26 @@ describe("saving", () => {
   });
 });
 
-it("has one central upgrade, and every other one listed after its parent", () => {
+it("has one central upgrade, and every other one listed after the ones it needs", () => {
   const ids = UPGRADES.map(({ id }) => id);
   expect(new Set(ids).size).toBe(ids.length);
   expect(UPGRADES.filter(({ parentId }) => parentId === null)).toHaveLength(1);
-  UPGRADES.forEach(({ parentId }, index) => {
+  UPGRADES.forEach(({ parentId, alsoNeeds }, index) => {
     if (parentId !== null) expect(ids.slice(0, index)).toContain(parentId);
+    if (alsoNeeds !== undefined) expect(ids.slice(0, index)).toContain(alsoNeeds);
   });
+});
+
+it.each([
+  ["careful-mice", "mouse", "fix-typos"],
+  ["clever-mice", "mouse", "red-traps"],
+])("reveals %s only once both %s and %s are bought", (id, first, second) => {
+  const { state } = newGame(LISTS, []);
+  const upgrade = UPGRADES.find((each) => each.id === id)!;
+  const status = (...upgrades: string[]) => upgradeStatus(upgrade, { ...state, upgrades });
+  expect(status(first)).toBe("hidden");
+  expect(status(second)).toBe("hidden");
+  expect(status(first, second)).toBe("unaffordable");
 });
 
 it("has 10 different traps", () => {

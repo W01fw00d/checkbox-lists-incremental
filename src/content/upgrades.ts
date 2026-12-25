@@ -1,13 +1,17 @@
 /** Something an upgrade changes other than points. */
 export type Ability =
-  | "clickable-rows"
   | "bigger-checkboxes"
   | "faster-lists"
   | "red-traps"
   | "skip-checked"
   | "golden-items"
   | "better-page-bonus"
-  | "collapse-checked";
+  | "collapse-checked"
+  | "fix-typos"
+  | "red-typos"
+  | "auto-mouse"
+  | "careful-mice"
+  | "clever-mice";
 
 export interface UpgradeContent {
   /** Stable and unique: game state refers to upgrades by id. */
@@ -17,12 +21,17 @@ export interface UpgradeContent {
   readonly cost: number;
   /** The upgrade that reveals this one once bought, or null for the center of the tree. */
   readonly parentId: string | null;
+  /** Another upgrade that has to be bought too, before this one is revealed. */
+  readonly alsoNeeds?: string;
   /** Points added to every checkbox checked from then on. */
   readonly pointsPerCheck: number;
   readonly ability?: Ability;
 }
 
-/** The shop places these on screen by itself, from their parents and order. */
+/**
+ * The shop places these on screen by itself, from their parents and order. Arms that share an
+ * upgrade are neighbors: typos, mice and, as the arms go around in a circle, the red pen.
+ */
 export const UPGRADES: readonly UpgradeContent[] = [
   {
     id: "working-pen",
@@ -31,6 +40,25 @@ export const UPGRADES: readonly UpgradeContent[] = [
     cost: 10,
     parentId: null,
     pointsPerCheck: 1,
+  },
+
+  {
+    id: "red-traps",
+    title: "Teacher's red pen",
+    description: "Marks the items you should not check. It enjoys this.",
+    cost: 40,
+    parentId: "working-pen",
+    pointsPerCheck: 0,
+    ability: "red-traps",
+  },
+  {
+    id: "golden-items",
+    title: "Gold ink",
+    description: "Some items in new lists turn golden, and give 5 times the points.",
+    cost: 250,
+    parentId: "red-traps",
+    pointsPerCheck: 0,
+    ability: "golden-items",
   },
 
   {
@@ -46,7 +74,7 @@ export const UPGRADES: readonly UpgradeContent[] = [
     title: "Finger stretches",
     description: "Warm up before any serious admin.",
     cost: 40,
-    parentId: "working-pen",
+    parentId: "strong-coffee",
     pointsPerCheck: 1,
   },
   {
@@ -54,7 +82,7 @@ export const UPGRADES: readonly UpgradeContent[] = [
     title: "Ergonomic chair",
     description: "Has eleven levers. Nobody knows what nine of them do.",
     cost: 50,
-    parentId: "working-pen",
+    parentId: "finger-stretches",
     pointsPerCheck: 1,
   },
   {
@@ -62,27 +90,74 @@ export const UPGRADES: readonly UpgradeContent[] = [
     title: "Motivational poster",
     description: "A kitten on a branch. It believes in you, or it is stuck.",
     cost: 60,
-    parentId: "working-pen",
+    parentId: "ergonomic-chair",
     pointsPerCheck: 1,
   },
   {
-    id: "bigger-checkboxes",
-    title: "Bigger checkboxes",
-    description: "Same boxes, but they've been eating well.",
-    cost: 20,
-    parentId: "working-pen",
-    pointsPerCheck: 0,
-    ability: "bigger-checkboxes",
+    id: "coffee-for-coffee",
+    title: "Coffee for the coffee",
+    description: "It was looking tired.",
+    cost: 120,
+    parentId: "motivational-poster",
+    pointsPerCheck: 2,
   },
   {
-    id: "red-traps",
-    title: "Teacher's red pen",
-    description: "Marks the items you should not check. It enjoys this.",
-    cost: 40,
-    parentId: "working-pen",
-    pointsPerCheck: 0,
-    ability: "red-traps",
+    id: "enemy-decaf",
+    title: "Decaf for your enemies",
+    description: "You're not faster. They're slower.",
+    cost: 150,
+    parentId: "coffee-for-coffee",
+    pointsPerCheck: 2,
   },
+  {
+    id: "thumb-trainer",
+    title: "Personal trainer for thumbs",
+    description: "Shouts at them, but in a supportive way.",
+    cost: 180,
+    parentId: "enemy-decaf",
+    pointsPerCheck: 2,
+  },
+  {
+    id: "spare-finger",
+    title: "Spare index finger",
+    description: "No receipt, no questions.",
+    cost: 220,
+    parentId: "thumb-trainer",
+    pointsPerCheck: 3,
+  },
+  {
+    id: "chair-tenth-lever",
+    title: "The tenth lever",
+    description: "Pulled it. Something in another building moved.",
+    cost: 260,
+    parentId: "spare-finger",
+    pointsPerCheck: 3,
+  },
+  {
+    id: "small-throne",
+    title: "Small throne",
+    description: "Technically still office furniture.",
+    cost: 300,
+    parentId: "chair-tenth-lever",
+    pointsPerCheck: 3,
+  },
+  {
+    id: "higher-branch",
+    title: "Slightly higher branch",
+    description: "The kitten has been promoted.",
+    cost: 350,
+    parentId: "small-throne",
+    pointsPerCheck: 4,
+  },
+  {
+    id: "poster-of-you",
+    title: "Poster of you",
+    description: "Now the kitten has someone to look up to.",
+    cost: 400,
+    parentId: "higher-branch",
+    pointsPerCheck: 4,
+  },
+
   {
     id: "skip-checked",
     title: "Tab key with ambition",
@@ -94,77 +169,13 @@ export const UPGRADES: readonly UpgradeContent[] = [
   },
 
   {
-    id: "coffee-for-coffee",
-    title: "Coffee for the coffee",
-    description: "It was looking tired.",
-    cost: 120,
-    parentId: "strong-coffee",
-    pointsPerCheck: 2,
-  },
-  {
-    id: "enemy-decaf",
-    title: "Decaf for your enemies",
-    description: "You're not faster. They're slower.",
-    cost: 150,
-    parentId: "strong-coffee",
-    pointsPerCheck: 2,
-  },
-  {
-    id: "thumb-trainer",
-    title: "Personal trainer for thumbs",
-    description: "Shouts at them, but in a supportive way.",
-    cost: 180,
-    parentId: "finger-stretches",
-    pointsPerCheck: 2,
-  },
-  {
-    id: "spare-finger",
-    title: "Spare index finger",
-    description: "No receipt, no questions.",
-    cost: 220,
-    parentId: "finger-stretches",
-    pointsPerCheck: 3,
-  },
-  {
-    id: "chair-tenth-lever",
-    title: "The tenth lever",
-    description: "Pulled it. Something in another building moved.",
-    cost: 260,
-    parentId: "ergonomic-chair",
-    pointsPerCheck: 3,
-  },
-  {
-    id: "small-throne",
-    title: "Small throne",
-    description: "Technically still office furniture.",
-    cost: 300,
-    parentId: "ergonomic-chair",
-    pointsPerCheck: 3,
-  },
-  {
-    id: "higher-branch",
-    title: "Slightly higher branch",
-    description: "The kitten has been promoted.",
-    cost: 350,
-    parentId: "motivational-poster",
-    pointsPerCheck: 4,
-  },
-  {
-    id: "poster-of-you",
-    title: "Poster of you",
-    description: "Now the kitten has someone to look up to.",
-    cost: 400,
-    parentId: "motivational-poster",
-    pointsPerCheck: 4,
-  },
-  {
-    id: "clickable-rows",
-    title: "Generous aim",
-    description: "Click anywhere on a row to check it. Close enough counts.",
-    cost: 80,
-    parentId: "bigger-checkboxes",
+    id: "bigger-checkboxes",
+    title: "Bigger checkboxes",
+    description: "Same boxes, but they've been eating well.",
+    cost: 20,
+    parentId: "working-pen",
     pointsPerCheck: 0,
-    ability: "clickable-rows",
+    ability: "bigger-checkboxes",
   },
   {
     id: "faster-lists",
@@ -184,22 +195,82 @@ export const UPGRADES: readonly UpgradeContent[] = [
     pointsPerCheck: 0,
     ability: "collapse-checked",
   },
-  {
-    id: "golden-items",
-    title: "Gold ink",
-    description: "Some items in new lists turn golden, and give 5 times the points.",
-    cost: 250,
-    parentId: "red-traps",
-    pointsPerCheck: 0,
-    ability: "golden-items",
-  },
+
   {
     id: "better-page-bonus",
     title: "Better stapler",
     description: "Every page after the first counts double for the bonus.",
     cost: 300,
-    parentId: "red-traps",
+    parentId: "working-pen",
     pointsPerCheck: 0,
     ability: "better-page-bonus",
+  },
+
+  {
+    id: "fix-typos",
+    title: "Half a dictionary",
+    description:
+      "Click a text, or press Enter on its box, to edit it. Fixed typos give 3 times the points.",
+    cost: 90,
+    parentId: "working-pen",
+    pointsPerCheck: 0,
+    ability: "fix-typos",
+  },
+  {
+    id: "red-typos",
+    title: "Angry proofreader",
+    description: "Paints the misspelt words red, and sighs.",
+    cost: 160,
+    parentId: "fix-typos",
+    pointsPerCheck: 0,
+    ability: "red-typos",
+  },
+
+  {
+    id: "mouse",
+    title: "A mouse",
+    description: "Clicks a box every 3 seconds. Falls for the odd trap.",
+    cost: 150,
+    parentId: "working-pen",
+    pointsPerCheck: 0,
+    ability: "auto-mouse",
+  },
+  {
+    id: "careful-mice",
+    title: "Mouse etiquette",
+    description: "The mice leave the items with typos to you.",
+    cost: 350,
+    parentId: "mouse",
+    alsoNeeds: "fix-typos",
+    pointsPerCheck: 0,
+    ability: "careful-mice",
+  },
+  {
+    id: "second-mouse",
+    title: "A second mouse",
+    description: "The first one looked lonely.",
+    cost: 400,
+    parentId: "mouse",
+    pointsPerCheck: 0,
+    ability: "auto-mouse",
+  },
+  {
+    id: "third-mouse",
+    title: "A third mouse",
+    description: "Nobody bought this one. It just came.",
+    cost: 800,
+    parentId: "second-mouse",
+    pointsPerCheck: 0,
+    ability: "auto-mouse",
+  },
+  {
+    id: "clever-mice",
+    title: "Night school for mice",
+    description: "They stop clicking on traps. They have started taking notes.",
+    cost: 1200,
+    parentId: "mouse",
+    alsoNeeds: "red-traps",
+    pointsPerCheck: 0,
+    ability: "clever-mice",
   },
 ];

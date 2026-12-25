@@ -1,0 +1,29 @@
+#quotes {
+  max-width: 34rem;
+  margin: 0 auto;
+  color: var(--paper);
+}
+
+#quotes-count {
+  margin: 0 0 1.5rem;
+  text-align: center;
+}
+
+#quotes-story {
+  margin: 0;
+  padding: 1.25rem 1.5rem;
+  background: var(--paper);
+  border-radius: 4px;
+  box-shadow: 0 10px 24px rgb(0 0 0 / 0.28);
+  color: var(--ink);
+  font-style: italic;
+  list-style: none;
+}
+
+#quotes-story li + li {
+  margin-top: 0.625rem;
+}
+
+#quotes-story .missing {
+  color: var(--faded);
+}

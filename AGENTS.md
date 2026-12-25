@@ -31,7 +31,9 @@ Files directly in `src/ui/` are shared: helpers, the icon, and `base.css` for pa
 
 `main.ts` saves after every check and purchase, the only things that make progress. If something makes progress by itself, such as auto-clickers, save that on a timer and when the page is hidden instead of on every step.
 
-`isGameState` decides whether saved data can be resumed. Update it with every change to `GameState`, or older saves are either lost or break the game. `migrateSave` brings older saves up to date first.
+`isGameState` decides whether saved data can be resumed. Update it with every change to `GameState`, or older saves break the game.
+
+The game is in alpha, so don't migrate older saves: the ones that no longer fit `GameState` are dropped, and the player starts a new game.
 
 ## Where auto-clickers fit
 

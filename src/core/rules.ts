@@ -1,5 +1,5 @@
 import type { Ability, UpgradeContent } from "../content";
-import type { ActiveList, GameState, ListItem } from "./state";
+import type { ActiveList, GameState, HiddenQuote, ListItem } from "./state";
 
 /** Points for checking an item before any upgrades. */
 export const BASE_POINTS_PER_CHECK = 1;
@@ -53,6 +53,12 @@ export function currentItems({ pages, page }: ActiveList): readonly ListItem[] {
 
 export function isChecked({ boxes }: ListItem): boolean {
   return boxes.every(Boolean);
+}
+
+/** The quote on the current page, or null if there is none or it is saved already. */
+export function unsavedQuote({ list, quotes }: Readonly<GameState>): HiddenQuote | null {
+  const { quote, page } = list;
+  return quote && quote.page === page && !quotes.includes(quote.id) ? quote : null;
 }
 
 export function isPageComplete(items: readonly ListItem[]): boolean {
@@ -112,4 +118,12 @@ export function upgradeStatus(
   if (parentId !== null && !bought.includes(parentId)) return "hidden";
   if (alsoNeeds !== undefined && !bought.includes(alsoNeeds)) return "hidden";
   return freeUpgrades || points >= cost ? "affordable" : "unaffordable";
+}
+
+export function canBuyUpgrade(
+  state: Readonly<GameState>,
+  upgrades: readonly UpgradeContent[],
+  freeUpgrades = false
+): boolean {
+  return upgrades.some((upgrade) => upgradeStatus(upgrade, state, freeUpgrades) === "affordable");
 }

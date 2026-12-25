@@ -129,6 +129,43 @@ describe("mice", () => {
     expect(boxes(polite)).toEqual([[false]]);
     expect(polite.state.mice[0]?.target).toBeNull();
   });
+
+  it("go for the first items with the upgrade, but still fall for traps", () => {
+    const items = () => [item("trap", { trap: true }), item("a"), item("b"), item("c")];
+    const orderly: Ability[] = ["auto-mouse", "auto-mouse", "orderly-mice"];
+    const game = playing(orderly, items());
+    game.tick(1);
+    expect(game.state.mice.map(({ target }) => target)).toEqual([1, 2]);
+    game.checkItem(1);
+    game.tick(1);
+    expect(game.state.mice.map(({ target }) => target)).toEqual([3, 2]);
+
+    const naive = playing(orderly, items(), () => 0);
+    naive.tick(1);
+    expect(naive.state.mice.map(({ target }) => target)).toEqual([0, 1]);
+  });
+
+  it("save the quote first with the upgrade, and only one of them", () => {
+    const start = (...abilities: Ability[]) => {
+      const { list } = playing([], [item("a"), item("b")]).state;
+      const quote = { id: "goose", page: 0, position: 2 };
+      const mice: Ability[] = ["auto-mouse", "auto-mouse", "orderly-mice"];
+      return playing([...mice, ...abilities], [], plain, { list: { ...list, quote } });
+    };
+    const without = start();
+    without.tick(1);
+    expect(without.state.mice.map(({ target }) => target)).toEqual([0, 1]);
+
+    const game = start("quote-mice");
+    game.tick(1);
+    expect(game.state.mice.map(({ target }) => target)).toEqual(["quote", 0]);
+    expect(isGameState(JSON.parse(JSON.stringify(game.state)))).toBe(true);
+    game.tick(MOUSE_CLICK_MS);
+    expect(game.state.quotes).toEqual(["goose"]);
+    expect(game.state.counters).toMatchObject({ quotes: 1, "mouse-checks": 1 });
+    game.tick(1);
+    expect(game.state.mice.map(({ target }) => target)).toEqual([1, null]);
+  });
 });
 
 describe("typos", () => {

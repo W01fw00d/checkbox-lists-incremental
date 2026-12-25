@@ -23,6 +23,7 @@ import {
   pointsPerCheck,
   TRAP_PENALTY,
   TYPO_MULTIPLIER,
+  unsavedQuote,
   upgradeStatus,
 } from "./rules";
 import type { ActiveList, GameState, ListItem } from "./state";
@@ -110,10 +111,9 @@ export class Game {
 
   /** Saves the quote on the current page. Returns false if there is none, or it is saved already. */
   saveQuote(): boolean {
-    const { list, quotes } = this.#state;
-    if (list.quote?.page !== list.page || list.exitMsLeft !== null) return false;
-    if (quotes.includes(list.quote.id)) return false;
-    quotes.push(list.quote.id);
+    const quote = unsavedQuote(this.#state);
+    if (!quote || this.#state.list.exitMsLeft !== null) return false;
+    this.#state.quotes.push(quote.id);
     this.#count("quotes");
     return true;
   }
@@ -206,7 +206,6 @@ export class Game {
     while (mice.length < count) mice.push({ target: null, movedMs: 0 });
     if (mice.length === 0) return;
 
-    const items = currentItems(list);
     const abilities = ownedAbilities(this.#state, this.#upgrades.values());
     mice.forEach((mouse, index) => {
       if (list.exitMsLeft !== null) {
@@ -214,16 +213,17 @@ export class Game {
         return;
       }
       // The player, or a new upgrade, may have left it without its target.
-      if (mouse.target === null || !isMouseTarget(items[mouse.target], abilities)) {
-        mouse.target = null; // First, so that it can choose the same item again.
-        mouse.target = pickMouseTarget(items, mice, abilities, this.#random);
+      if (mouse.target === null || !isMouseTarget(mouse.target, this.#state, abilities)) {
+        mouse.target = null; // First, so that it can choose the same one again.
+        mouse.target = pickMouseTarget(this.#state, abilities, this.#random);
         mouse.movedMs = 0;
       }
       if (mouse.target === null) return;
 
       mouse.movedMs += dtMs;
       if (mouse.movedMs < MOUSE_CLICK_MS) return;
-      this.#check(mouse.target, undefined, index);
+      if (mouse.target === "quote") this.saveQuote();
+      else this.#check(mouse.target, undefined, index);
       mouse.target = null;
     });
   }

@@ -11,6 +11,7 @@
 }
 
 .sidebar button {
+  position: relative;
   flex: 0 1 3rem; /* Shrinks in very short windows, to fit them all. */
   min-height: 0;
   width: 3rem;
@@ -40,6 +41,21 @@
   stroke-width: 2;
   stroke-linecap: round;
   stroke-linejoin: round;
+}
+
+/* A yellow point. Its text is only for screen readers. */
+.sidebar .notice {
+  position: absolute;
+  top: 0.25rem;
+  right: 0.25rem;
+  width: 0.875rem;
+  height: 0.875rem;
+  border: 2px solid var(--desk-dark);
+  border-radius: 50%;
+  background: var(--highlight);
+  overflow: hidden;
+  text-indent: 100%;
+  white-space: nowrap;
 }
 
 @media (max-width: 30rem) {

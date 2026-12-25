@@ -90,6 +90,15 @@ export function createRow(
         checkbox.tabIndex = checked && abilities.has("skip-checked") ? -1 : 0;
       });
       const done = isChecked(item);
+      // The last box stays, so that its tick is visible.
+      if (abilities.has("collapse-boxes") && !done) {
+        const next = checkboxes.find(({ checked }) => !checked);
+        for (const checkbox of checkboxes) {
+          if (!checkbox.checked || checkbox.hidden) continue;
+          if (checkbox === document.activeElement) next?.focus({ preventScroll: true });
+          checkbox.hidden = true;
+        }
+      }
       row.classList.toggle("done", done);
       // Only marked once it is too late.
       row.classList.toggle("sprung", done && trap);

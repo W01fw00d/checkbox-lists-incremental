@@ -1,5 +1,6 @@
 export { Game, type GameContent } from "./game";
 export {
+  canBuyUpgrade,
   completionBonus,
   currentItems,
   FAST_LIST_EXIT_MS,
@@ -13,4 +14,4 @@ export {
   type UpgradeStatus,
 } from "./rules";
 export { isGameState } from "./saved-state";
-export type { ActiveList, GameState, ListItem, Mouse } from "./state";
+export type { ActiveList, GameState, ListItem, Mouse, MouseTarget } from "./state";

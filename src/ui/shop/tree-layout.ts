@@ -11,16 +11,21 @@ const INNER_RADIUS = 0.6;
 /** How much of the outer ring an upgrade on the inner ring takes up. On the outer one it's 1. */
 const INNER_ROOM = 1.7;
 
+/** Where the first branch goes: up and to the left. */
+const START_ANGLE = -0.75 * Math.PI;
+
 interface Branch {
   readonly inner: readonly string[];
   readonly outer: readonly string[];
-  readonly room: number;
+  /** The room it takes up on each ring. */
+  readonly innerRoom: number;
+  readonly outerRoom: number;
 }
 
 /**
- * Places the tree in two rings around its center, inside a circle of radius 1. Each
- * branch gets a slice of the circle in proportion to the room it needs, so
- * branches never overlap. More rings would leave less space between upgrades, so
+ * Places the tree in two rings around its center, inside a circle of radius 1. Branches
+ * go around in order, each as close to the previous ones as both rings allow, so a short branch
+ * fits beside a long one. More rings would leave less space between upgrades, so
  * longer branches go on along the outer ring. Uses the whole tree, hidden
  * upgrades included, so upgrades don't move as others are revealed.
  */
@@ -40,22 +45,44 @@ export function layoutTree(upgrades: readonly UpgradeContent[]): Map<string, Pos
       ids.every((each) => childrenOf(each).length <= 1)
     );
   });
-  const totalRoom = branches.reduce((sum, { room }) => sum + room, 0);
+  const { centers, totalRoom } = packBranches(branches);
 
   const positions = new Map([[root.id, { x: 0, y: 0 }]]);
-  let start = -0.75 * Math.PI;
-  for (const { inner, outer, room } of branches) {
-    const size = (2 * Math.PI * room) / totalRoom;
-    const place = (ids: readonly string[], radius: number) =>
+  branches.forEach(({ inner, outer }, branch) => {
+    const place = (ids: readonly string[], radius: number, roomEach: number) =>
       ids.forEach((id, index) => {
-        const angle = start + ((index + 0.5) * size) / ids.length;
+        const offset = (index - (ids.length - 1) / 2) * roomEach;
+        const angle = START_ANGLE + (2 * Math.PI * (centers[branch]! + offset)) / totalRoom;
         positions.set(id, { x: radius * Math.cos(angle), y: radius * Math.sin(angle) });
       });
-    place(inner, INNER_RADIUS);
-    place(outer, 1);
-    start += size;
-  }
+    place(inner, INNER_RADIUS, INNER_ROOM);
+    place(outer, 1, 1);
+  });
   return positions;
+}
+
+/** Finds the center of each branch, and how much room there has to be in the whole circle. */
+function packBranches(branches: readonly Branch[]): { centers: number[]; totalRoom: number } {
+  // Where the branches placed so far start and end on each ring.
+  const inner = { start: Infinity, end: -Infinity };
+  const outer = { start: Infinity, end: -Infinity };
+  const centers = branches.map(({ innerRoom, outerRoom }, index) => {
+    const center =
+      index === 0
+        ? 0
+        : Math.max(
+            inner.end + innerRoom / 2,
+            outerRoom > 0 ? outer.end + outerRoom / 2 : -Infinity
+          );
+    inner.start = Math.min(inner.start, center - innerRoom / 2);
+    inner.end = center + innerRoom / 2;
+    if (outerRoom > 0) {
+      outer.start = Math.min(outer.start, center - outerRoom / 2);
+      outer.end = center + outerRoom / 2;
+    }
+    return center;
+  });
+  return { centers, totalRoom: Math.max(inner.end - inner.start, outer.end - outer.start) };
 }
 
 /** Divides a branch between the rings. */
@@ -64,11 +91,12 @@ function splitBranch(ids: readonly string[], isChain: boolean): Branch {
     inner: ids.slice(0, count),
     // A chain goes along the inner ring first, and comes back along the outer one.
     outer: isChain ? ids.slice(count).reverse() : ids.slice(count),
-    room: Math.max(count * INNER_ROOM, ids.length - count),
+    innerRoom: count * INNER_ROOM,
+    outerRoom: ids.length - count,
   });
-  if (!isChain) return split(1);
   // The split that takes up the least room.
-  return ids.map((_, index) => split(index + 1)).reduce((a, b) => (b.room < a.room ? b : a));
+  const room = ({ innerRoom, outerRoom }: Branch) => Math.max(innerRoom, outerRoom);
+  return ids.map((_, index) => split(index + 1)).reduce((a, b) => (room(b) < room(a) ? b : a));
 }
 
 /** The distance between the two closest positions. */

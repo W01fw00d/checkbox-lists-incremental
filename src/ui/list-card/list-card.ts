@@ -1,5 +1,11 @@
 import type { Ability } from "../../content";
-import { completionBonus, currentItems, listExitMs, type ActiveList } from "../../core";
+import {
+  completionBonus,
+  currentItems,
+  listExitMs,
+  type ActiveList,
+  type MouseTarget,
+} from "../../core";
 import { createRow, type Row, type RowHandlers } from "./row";
 import "./list-card.css";
 
@@ -12,8 +18,8 @@ export interface ListCard {
   readonly element: HTMLElement;
   update(list: ActiveList, abilities: ReadonlySet<Ability>, quoteSaved: boolean): void;
   focus(): void;
-  /** The next box to check of an item, or its last one. */
-  getBox(index: number): HTMLElement | undefined;
+  /** What a mouse has to click: the quote, or the next box of an item, or its last one. */
+  getTarget(target: MouseTarget): HTMLElement | undefined;
 }
 
 /** Draws the current page of a list. The text of its quote is given if it is on this page. */
@@ -108,8 +114,9 @@ export function createListCard(
     focus() {
       rows[0]?.checkboxes[0]?.focus({ preventScroll: true });
     },
-    getBox(index) {
-      const checkboxes = rows[index]?.checkboxes ?? [];
+    getTarget(target) {
+      if (target === "quote") return quoteButton;
+      const checkboxes = rows[target]?.checkboxes ?? [];
       return checkboxes.find(({ checked }) => !checked) ?? checkboxes.at(-1);
     },
   };

@@ -21,7 +21,10 @@ const ABILITIES: Record<Ability, { readonly symbol: string; readonly label: stri
   "auto-mouse": { symbol: "➤", label: "one more mouse that clicks by itself" },
   "careful-mice": { symbol: "abc", label: "mice leave typos alone" },
   "clever-mice": { symbol: "IQ", label: "mice don't click on traps" },
+  "orderly-mice": { symbol: "1st", label: "mice start with the first item" },
+  "quote-mice": { symbol: "“”", label: "mice save quotes first" },
   "collapse-checked": { symbol: "↑", label: "checked items collapse" },
+  "collapse-boxes": { symbol: "←", label: "checked boxes of an item collapse" },
 };
 
 /** Draws the upgrade tree. Returns a function that updates it to match the state. */

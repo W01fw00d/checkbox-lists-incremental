@@ -1,5 +1,13 @@
 /** Something an upgrade changes other than points. */
-export type Ability = "clickable-rows" | "bigger-checkboxes" | "faster-lists";
+export type Ability =
+  | "clickable-rows"
+  | "bigger-checkboxes"
+  | "faster-lists"
+  | "red-traps"
+  | "skip-checked"
+  | "golden-items"
+  | "better-page-bonus"
+  | "collapse-checked";
 
 export interface UpgradeContent {
   /** Stable and unique: game state refers to upgrades by id. */
@@ -58,13 +66,31 @@ export const UPGRADES: readonly UpgradeContent[] = [
     pointsPerCheck: 1,
   },
   {
-    id: "clickable-rows",
-    title: "Generous aim",
-    description: "Click anywhere on a row to check it. Close enough counts.",
+    id: "bigger-checkboxes",
+    title: "Bigger checkboxes",
+    description: "Same boxes, but they've been eating well.",
     cost: 20,
     parentId: "working-pen",
     pointsPerCheck: 0,
-    ability: "clickable-rows",
+    ability: "bigger-checkboxes",
+  },
+  {
+    id: "red-traps",
+    title: "Teacher's red pen",
+    description: "Marks the items you should not check. It enjoys this.",
+    cost: 40,
+    parentId: "working-pen",
+    pointsPerCheck: 0,
+    ability: "red-traps",
+  },
+  {
+    id: "skip-checked",
+    title: "Tab key with ambition",
+    description: "Tab jumps over the checked items. It has places to be.",
+    cost: 60,
+    parentId: "working-pen",
+    pointsPerCheck: 0,
+    ability: "skip-checked",
   },
 
   {
@@ -132,21 +158,48 @@ export const UPGRADES: readonly UpgradeContent[] = [
     pointsPerCheck: 4,
   },
   {
-    id: "bigger-checkboxes",
-    title: "Bigger checkboxes",
-    description: "Same boxes, but they've been eating well.",
+    id: "clickable-rows",
+    title: "Generous aim",
+    description: "Click anywhere on a row to check it. Close enough counts.",
     cost: 80,
-    parentId: "clickable-rows",
+    parentId: "bigger-checkboxes",
     pointsPerCheck: 0,
-    ability: "bigger-checkboxes",
+    ability: "clickable-rows",
   },
   {
     id: "faster-lists",
     title: "Paper shredder",
     description: "Completed lists disappear faster. So does the evidence.",
     cost: 100,
-    parentId: "clickable-rows",
+    parentId: "bigger-checkboxes",
     pointsPerCheck: 0,
     ability: "faster-lists",
+  },
+  {
+    id: "collapse-checked",
+    title: "Gravity",
+    description: "Checked items collapse, and the next one falls under your mouse.",
+    cost: 200,
+    parentId: "bigger-checkboxes",
+    pointsPerCheck: 0,
+    ability: "collapse-checked",
+  },
+  {
+    id: "golden-items",
+    title: "Gold ink",
+    description: "Some items in new lists turn golden, and give 5 times the points.",
+    cost: 250,
+    parentId: "red-traps",
+    pointsPerCheck: 0,
+    ability: "golden-items",
+  },
+  {
+    id: "better-page-bonus",
+    title: "Better stapler",
+    description: "Every page after the first counts double for the bonus.",
+    cost: 300,
+    parentId: "red-traps",
+    pointsPerCheck: 0,
+    ability: "better-page-bonus",
   },
 ];

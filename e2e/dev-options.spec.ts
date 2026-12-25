@@ -39,10 +39,7 @@ test.describe("with every upgrade", () => {
     await game.open("/?debug");
     const small = (await game.checkboxes.first().boundingBox())!;
     const smallCard = (await game.card.boundingBox())!;
-    await makeUpgradesFree(game);
-    await game.shopButton.click();
-    for (const { title } of UPGRADES) await game.upgrade(title).click();
-    await game.listsButton.click();
+    await game.getUpgrades(UPGRADES.map(({ title }) => title));
 
     const big = (await game.checkboxes.first().boundingBox())!;
     expect(big.width).toBeGreaterThan(small.width);
@@ -51,7 +48,8 @@ test.describe("with every upgrade", () => {
     const row = game.card.getByRole("listitem").first();
     const { width, height } = (await row.boundingBox())!;
     await row.click({ position: { x: width - 5, y: height / 2 } });
-    await expect(game.checkboxes.first()).toBeChecked();
+    // Not found by role, as a checked item collapses.
+    await expect(game.card.locator("input").first()).toBeChecked();
     await game.page.screenshot({ path: testInfo.outputPath("upgraded.png") });
 
     // Read in the page, as the list is gone too soon to ask from here.

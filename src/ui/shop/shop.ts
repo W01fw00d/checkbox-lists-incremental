@@ -10,6 +10,11 @@ const ABILITIES: Record<Ability, { readonly symbol: string; readonly label: stri
   "clickable-rows": { symbol: "↔", label: "whole rows can be clicked" },
   "bigger-checkboxes": { symbol: "☐", label: "bigger checkboxes" },
   "faster-lists": { symbol: "»", label: "completed lists disappear faster" },
+  "red-traps": { symbol: "!", label: "traps are painted red" },
+  "skip-checked": { symbol: "⇥", label: "Tab skips checked items" },
+  "golden-items": { symbol: "★", label: "some items are golden" },
+  "better-page-bonus": { symbol: "×", label: "better bonus for lists with pages" },
+  "collapse-checked": { symbol: "↑", label: "checked items collapse" },
 };
 
 /** Draws the upgrade tree. Returns a function that updates it to match the state. */

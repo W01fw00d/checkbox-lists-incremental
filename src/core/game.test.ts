@@ -1,6 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { LISTS, TRAPS, UPGRADES, type ListContent, type UpgradeContent } from "../content";
+import {
+  LISTS,
+  TRAPS,
+  UPGRADES,
+  type Ability,
+  type ListContent,
+  type UpgradeContent,
+} from "../content";
 import { Game } from "./game";
+import { dealPages } from "./deal-pages";
 import type { Random } from "./deck";
 import {
   completionBonus,
@@ -9,7 +17,7 @@ import {
   LIST_EXIT_MS,
   upgradeStatus,
 } from "./rules";
-import { isGameState, migrateSave } from "./saved-state";
+import { isGameState } from "./saved-state";
 import type { GameState } from "./state";
 
 const makeList = (id: string, size: number): ListContent => ({
@@ -150,7 +158,9 @@ describe("pages", () => {
     const game = start(0, plain);
     const list = {
       ...game.state.list,
-      pages: long.pages.map((page) => page.map((text) => ({ text, boxes: [false], trap: false }))),
+      pages: long.pages.map((page) =>
+        page.map((text) => ({ text, boxes: [false], trap: false, golden: false }))
+      ),
     };
     const playing = newGame([long], [], { ...game.state, points: 0, list });
     const changes: number[] = [];
@@ -181,7 +191,7 @@ describe("traps and items with several boxes", () => {
       false,
       false,
     ]);
-    expect(completionBonus(game.state.list)).toBe(5);
+    expect(completionBonus(game.state.list, new Set())).toBe(5);
     completeList(game);
     expect(game.state.points).toBe(4 + 5);
     expect(game.checkItem(0), "the trap of a completed list").toBe(false);
@@ -285,6 +295,52 @@ describe("upgrades", () => {
   });
 });
 
+describe("golden items", () => {
+  const upgrade: UpgradeContent = {
+    id: "u",
+    parentId: null,
+    title: "",
+    description: "",
+    cost: 1,
+    pointsPerCheck: 2,
+    ability: "golden-items",
+  };
+
+  it("give 5 times the points, once the upgrade is bought and a new list is dealt", () => {
+    const game = newGame([makeList("a", 1)], [upgrade], undefined, hardest);
+    expect(currentItems(game.state.list).some(({ golden }) => golden)).toBe(false);
+    completeList(game);
+    game.buyUpgrade("u");
+    game.tick(LIST_EXIT_MS);
+    const [trap, item] = currentItems(game.state.list);
+    expect(trap).toMatchObject({ trap: true, golden: false });
+    expect(item).toMatchObject({ trap: false, golden: true });
+
+    const changes: number[] = [];
+    game.onPointsChange = (amount) => changes.push(amount);
+    item?.boxes.forEach(() => game.checkItem(1));
+    expect(changes).toEqual([15, 2]); // 3 points x 5, and the bonus as usual.
+  });
+
+  it("appear about 1 in 20 times", () => {
+    const [items = []] = dealPages(makeList("a", 20_000), 1, [], true, Math.random);
+    const share = items.filter(({ golden }) => golden).length / items.length;
+    expect(share).toBeGreaterThan(0.04);
+    expect(share).toBeLessThan(0.06);
+  });
+});
+
+it("counts every page after the first double once the upgrade for it is bought", () => {
+  const list = newGame([makeList("a", 2)], []).state.list;
+  const [page = []] = list.pages;
+  const bonuses = (abilities: Set<Ability>) =>
+    [1, 2, 3].map((count) =>
+      completionBonus({ ...list, pages: Array(count).fill(page) }, abilities)
+    );
+  expect(bonuses(new Set())).toEqual([2, 4 * 2, 6 * 3]);
+  expect(bonuses(new Set(["better-page-bonus"]))).toEqual([2, 4 * 3, 6 * 5]);
+});
+
 it("replaces completed lists sooner once the upgrade for it is bought", () => {
   const upgrade: UpgradeContent = {
     id: "u",
@@ -345,26 +401,12 @@ describe("saving", () => {
     expect(game.state.list.contentId).toBe("new");
   });
 
-  it("resumes games saved before lists had pages", () => {
-    const { pages, page, ...list } = saveAndLoad(newGame(lists, [])).list;
-    const items = [
-      { text: "x", checked: true },
-      { text: "y", checked: false },
-    ];
-    const old = { points: 1, upgrades: [], queue: [], list: { ...list, items } };
-    expect(isGameState(old)).toBe(false);
-    const saved = migrateSave(old);
-    if (!isGameState(saved)) throw new Error("Rejected");
-
-    const game = newGame(lists, [], saved);
-    expect(game.checkItem(0)).toBe(false);
-    game.checkItem(1);
-    expect(game.state.points).toBe(4);
-  });
-
   it("rejects data that can't be resumed", () => {
     const saved = saveAndLoad(newGame(lists, []));
-    const stuck = { ...saved.list, pages: [[{ text: "", boxes: [true], trap: false }]] };
+    const stuck = {
+      ...saved.list,
+      pages: [[{ text: "", boxes: [true], trap: false, golden: false }]],
+    };
     for (const bad of [
       null,
       [],

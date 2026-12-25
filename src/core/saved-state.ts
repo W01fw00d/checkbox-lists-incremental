@@ -11,6 +11,7 @@ const isItem = (value: unknown): value is ListItem =>
   isObject(value) &&
   typeof value.text === "string" &&
   typeof value.trap === "boolean" &&
+  typeof value.golden === "boolean" &&
   Array.isArray(value.boxes) &&
   value.boxes.length > 0 &&
   value.boxes.every((box) => typeof box === "boolean");
@@ -26,16 +27,6 @@ function isList(value: unknown): value is ActiveList {
   if (typeof page !== "number" || !items) return false;
   // Otherwise a completed page would never leave, and the player would be stuck.
   return isPageComplete(items) ? isAmount(exitMsLeft) : exitMsLeft === null;
-}
-
-/** Updates data saved before lists had pages and items had several boxes. Leaves the rest as is. */
-export function migrateSave(value: unknown): unknown {
-  if (!isObject(value) || !isObject(value.list) || !Array.isArray(value.list.items)) return value;
-  const { items, ...list } = value.list;
-  const page = (items as unknown[]).map((item) =>
-    isObject(item) ? { text: item.text, boxes: [item.checked], trap: false } : item
-  );
-  return { ...value, list: { ...list, pages: [page], page: 0 } };
 }
 
 /** Whether a value that was saved earlier, or edited by hand, is a state the game can resume. */

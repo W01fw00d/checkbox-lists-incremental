@@ -10,7 +10,7 @@ it("puts the first upgrade in the center and the rest around it without overlaps
   positions.forEach((a, index) => {
     expect(Math.hypot(a.x, a.y)).toBeLessThanOrEqual(1.0001);
     for (const b of positions.slice(index + 1)) {
-      expect(Math.hypot(a.x - b.x, a.y - b.y)).toBeGreaterThan(0.45);
+      expect(Math.hypot(a.x - b.x, a.y - b.y)).toBeGreaterThan(0.4);
     }
   });
 });

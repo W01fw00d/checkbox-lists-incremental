@@ -20,6 +20,11 @@
   gap: 1rem;
 }
 
+/* Breaks a word that is too long for a narrow screen, instead of pushing the points out. */
+.card h1 > span:first-child {
+  overflow-wrap: anywhere;
+}
+
 .pages {
   color: var(--faded);
   white-space: nowrap;
@@ -76,6 +81,18 @@
 .card input:focus-visible {
   outline: 3px solid var(--desk);
   outline-offset: 2px;
+}
+
+.card.red-traps label.trap {
+  color: var(--loss);
+}
+
+.card label.golden {
+  background: linear-gradient(90deg, var(--highlight), transparent);
+  /* Reaches past the text on both sides, without moving it. */
+  margin: 0 -0.75rem;
+  padding-inline: 0.75rem;
+  border-radius: 4px;
 }
 
 .card label.done {

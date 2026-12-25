@@ -4,6 +4,7 @@ import { dealQueue, type Random } from "./deck";
 import {
   completionBonus,
   currentItems,
+  GOLDEN_MULTIPLIER,
   isChecked,
   isPageComplete,
   listExitMs,
@@ -72,12 +73,16 @@ export class Game {
     item.boxes[boxIndex] = true;
     if (item.trap) this.#changePoints(-Math.min(TRAP_PENALTY, this.#state.points));
     else if (isChecked(item)) {
-      this.#changePoints(pointsPerCheck(this.#state, this.#upgrades.values()));
+      const points = pointsPerCheck(this.#state, this.#upgrades.values());
+      this.#changePoints(points * (item.golden ? GOLDEN_MULTIPLIER : 1));
     }
 
     if (isPageComplete(items)) {
-      if (list.page === list.pages.length - 1) this.#changePoints(completionBonus(list));
-      list.exitMsLeft = listExitMs(ownedAbilities(this.#state, this.#upgrades.values()));
+      const abilities = ownedAbilities(this.#state, this.#upgrades.values());
+      if (list.page === list.pages.length - 1) {
+        this.#changePoints(completionBonus(list, abilities));
+      }
+      list.exitMsLeft = listExitMs(abilities);
     }
     return true;
   }
@@ -147,6 +152,7 @@ export class Game {
         content,
         maxPages(progress, this.#upgrades.values()),
         this.#traps,
+        ownedAbilities(progress, this.#upgrades.values()).has("golden-items"),
         this.#random
       ),
       page: 0,

@@ -87,7 +87,7 @@
 
 @media (max-width: 30rem) {
   #shop-tree {
-    --node: 3.25rem;
+    --node: 2.875rem;
   }
 
   .upgrade-gain {
@@ -95,7 +95,7 @@
   }
 
   .upgrade-cost {
-    font-size: 0.75rem;
+    font-size: 0.6875rem;
   }
 }
 

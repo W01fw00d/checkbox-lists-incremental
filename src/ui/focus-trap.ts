@@ -11,17 +11,22 @@ export function trapFocus(page: HTMLElement): void {
     const container = document.querySelector<HTMLElement>("dialog[open]") ?? page;
     // Looked up on every press because lists and views change during play.
     const controls = [...container.querySelectorAll<HTMLElement>("input, button")].filter(
-      (control) => control.checkVisibility()
+      (control) => control.tabIndex >= 0 && control.checkVisibility()
     );
-    const first = controls[0];
-    const last = controls[controls.length - 1];
     const active = document.activeElement;
 
-    // Within the container the browser's own Tab order is right, except at the ends.
-    const leaving = !container.contains(active) || active === (event.shiftKey ? first : last);
+    // Within the container the browser's own Tab order is right, except at the ends. The focused
+    // control may not be in the list itself, such as an item that was just checked.
+    const ahead = event.shiftKey
+      ? Node.DOCUMENT_POSITION_PRECEDING
+      : Node.DOCUMENT_POSITION_FOLLOWING;
+    const leaving =
+      !active ||
+      !container.contains(active) ||
+      !controls.some((control) => active.compareDocumentPosition(control) & ahead);
     if (!leaving) return;
 
     event.preventDefault();
-    (event.shiftKey ? last : first)?.focus();
+    controls.at(event.shiftKey ? -1 : 0)?.focus();
   });
 }

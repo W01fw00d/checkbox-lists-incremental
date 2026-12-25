@@ -36,7 +36,7 @@ test("buying costs points, reveals more upgrades and improves checkboxes", async
   await game.upgrade(ROOT).click();
   await expect(game.points).toHaveText("0");
   await expect(game.upgrade(ROOT)).toContainText("Owned");
-  await expect(game.upgrades).toHaveCount(6);
+  await expect(game.upgrades).toHaveCount(8);
 
   await game.listsButton.click();
   await game.checkboxes.first().click();
@@ -70,6 +70,14 @@ for (const [name, viewport] of Object.entries({
       for (const upgrade of await game.upgrades.all()) {
         await expect(upgrade).toBeInViewport({ ratio: 1 });
       }
+      const gap = await game.upgrades.evaluateAll((upgrades) => {
+        const circles = upgrades.map((upgrade) => upgrade.getBoundingClientRect());
+        const gaps = circles.flatMap((a, i) =>
+          circles.slice(i + 1).map((b) => Math.hypot(a.x - b.x, a.y - b.y) - a.width)
+        );
+        return Math.min(...gaps);
+      });
+      expect(gap, "space between upgrades").toBeGreaterThan(4);
       await expect(game.page.locator("#shop-details")).toBeInViewport({ ratio: 1 });
       const overflow = await game.page.evaluate(() => {
         const { scrollWidth, scrollHeight, clientWidth, clientHeight } = document.documentElement;

@@ -8,6 +8,8 @@ test("mice move to their boxes and click them, also from other pages", async ({
 }, testInfo) => {
   await game.openPaused("/?debug");
   await game.getUpgrades(MICE);
+  // The list slides in by the clock of the browser, which is not the one that is stopped.
+  await game.card.evaluate((card) => Promise.all(card.getAnimations().map((a) => a.finished)));
   await game.passTime(MOUSE_CLICK_MS - 200);
   const mice = game.page.locator(".mouse");
   await expect(mice).toHaveCount(2);

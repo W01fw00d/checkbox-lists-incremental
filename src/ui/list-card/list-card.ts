@@ -21,7 +21,6 @@ export function createListCard(list: ActiveList, onCheck: CheckHandler): ListCar
   element.setAttribute("aria-labelledby", title.id);
   const reward = document.createElement("span");
   reward.className = "reward";
-  reward.textContent = `(+${completionBonus(list)} pts)`;
   const titleText = document.createElement("span");
   titleText.textContent = list.title;
   if (list.pages.length > 1) {
@@ -34,7 +33,7 @@ export function createListCard(list: ActiveList, onCheck: CheckHandler): ListCar
   title.append(titleText, " ", reward);
 
   const itemsEl = document.createElement("ul");
-  const rows = currentItems(list).map(({ text, boxes, trap }, index) => {
+  const rows = currentItems(list).map(({ text, boxes, trap, golden }, index) => {
     const checkboxes = boxes.map((_, box) => {
       const checkbox = document.createElement("input");
       checkbox.type = "checkbox";
@@ -63,17 +62,30 @@ export function createListCard(list: ActiveList, onCheck: CheckHandler): ListCar
         checkboxes.find(({ checked }) => !checked)?.click();
       });
     }
+    label.classList.toggle("trap", trap);
+    label.classList.toggle("golden", golden);
     const item = document.createElement("li");
     item.append(label);
     itemsEl.append(item);
-    return { label, checkboxes, trap };
+    return { item, label, checkboxes, trap };
   });
+
+  /** Moves focus from a row that is about to be hidden to the next one left, or the first. */
+  const leaveRow = (index: number) => {
+    const isLeft = ({ checkboxes }: (typeof rows)[number]) => checkboxes.some((c) => !c.checked);
+    const next = rows.slice(index + 1).find(isLeft) ?? rows.find(isLeft);
+    next?.checkboxes.find(({ checked }) => !checked)?.focus({ preventScroll: true });
+  };
 
   element.append(title, itemsEl);
 
   return {
     element,
     update(list, abilities) {
+      const leaving = list.exitMsLeft !== null;
+      const bonus = `(+${completionBonus(list, abilities)} pts)`;
+      if (reward.textContent !== bonus) reward.textContent = bonus;
+
       currentItems(list).forEach((item, index) => {
         const row = rows[index];
         if (!row) return;
@@ -82,16 +94,26 @@ export function createListCard(list: ActiveList, onCheck: CheckHandler): ListCar
           if (checkbox.checked !== checked) checkbox.checked = checked;
           // Not `disabled`, which would drop keyboard focus.
           if (checked) checkbox.setAttribute("aria-disabled", "true");
+          checkbox.tabIndex = checked && abilities.has("skip-checked") ? -1 : 0;
         });
         const done = isChecked(item);
         row.label.classList.toggle("done", done);
         // Only marked once it is too late.
         row.label.classList.toggle("sprung", done && row.trap);
       });
+      // Only once every row is up to date, to know which ones are left. The last item checked
+      // stays, so that its tick is visible before the page goes.
+      if (abilities.has("collapse-checked") && !leaving) {
+        rows.forEach(({ item, label }, index) => {
+          if (item.hidden || !label.classList.contains("done")) return;
+          if (item.contains(document.activeElement)) leaveRow(index);
+          item.hidden = true;
+        });
+      }
+      element.classList.toggle("red-traps", abilities.has("red-traps"));
       element.classList.toggle("clickable-rows", abilities.has("clickable-rows"));
       element.classList.toggle("bigger-checkboxes", abilities.has("bigger-checkboxes"));
 
-      const leaving = list.exitMsLeft !== null;
       // Set only at the start, so buying a faster exit doesn't make a leaving list jump.
       if (leaving && !element.classList.contains("leaving")) {
         element.style.setProperty("--exit-duration", `${listExitMs(abilities)}ms`);

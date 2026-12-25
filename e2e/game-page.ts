@@ -62,13 +62,24 @@ export class GamePage {
     return this.upgrades.and(this.page.getByRole("button", { name: `${title}:` }));
   }
 
+  /** Buys upgrades for free, and goes back to the lists. Needs the ?debug address. */
+  async getUpgrades(titles: readonly string[]): Promise<void> {
+    await this.page.getByRole("button", { name: "Dev options" }).click();
+    await this.page.getByRole("switch", { name: "All upgrades are free" }).check();
+    await this.shopButton.click();
+    for (const title of titles) await this.upgrade(title).click();
+    await this.listsButton.click();
+  }
+
   async listTitle(): Promise<string> {
     const text = await this.title.innerText();
     return text.replace(/(\s*\(\d\/\d\))?\s*\(\+\d+ pts\)$/, "");
   }
 
   async checkAll(): Promise<void> {
-    for (const checkbox of await this.safeCheckboxes.all()) await checkbox.click();
+    // Always the first one left, as checked items may collapse.
+    const left = this.safeCheckboxes.and(this.page.getByRole("checkbox", { checked: false }));
+    for (let count = await left.count(); count > 0; count--) await left.first().click();
   }
 
   /** Completes the list and waits for the next one. Needs openPaused. */

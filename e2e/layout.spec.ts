@@ -35,6 +35,8 @@ for (const [name, viewport] of Object.entries(VIEWPORTS)) {
           return scrollWidth - clientWidth;
         });
         expect(overflow, "horizontal overflow").toBe(0);
+        const titleOverflow = await game.title.evaluate((h1) => h1.scrollWidth - h1.clientWidth);
+        expect(titleOverflow, `overflow of "${await game.listTitle()}"`).toBe(0);
 
         await game.finishList();
       }

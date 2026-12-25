@@ -14,6 +14,10 @@ export const TRAP_RATE = 0.25;
 export const MULTI_BOX_RATE = 0.1;
 export const MAX_BOXES = 3;
 
+/** Share of the items that are golden, once the upgrade for them is bought. */
+export const GOLDEN_RATE = 0.05;
+export const GOLDEN_MULTIPLIER = 5;
+
 /** Points earned in total before lists can have one, two and three pages. */
 const PAGE_THRESHOLDS = [0, 100, 500];
 
@@ -25,8 +29,10 @@ export function listExitMs(abilities: ReadonlySet<Ability>): number {
   return abilities.has("faster-lists") ? FAST_LIST_EXIT_MS : LIST_EXIT_MS;
 }
 
-export function completionBonus(list: ActiveList): number {
-  return list.pages.flat().length * list.pages.length;
+export function completionBonus({ pages }: ActiveList, abilities: ReadonlySet<Ability>): number {
+  const extraPages = pages.length - 1;
+  const multiplier = 1 + extraPages * (abilities.has("better-page-bonus") ? 2 : 1);
+  return pages.flat().length * multiplier;
 }
 
 export function currentItems({ pages, page }: ActiveList): readonly ListItem[] {
@@ -64,7 +70,7 @@ export function pointsPerCheck(
 
 /** Everything the bought upgrades allow, besides giving more points. */
 export function ownedAbilities(
-  { upgrades: bought }: Readonly<GameState>,
+  { upgrades: bought }: Pick<GameState, "upgrades">,
   upgrades: Iterable<UpgradeContent>
 ): Set<Ability> {
   const abilities = new Set<Ability>();

@@ -4,6 +4,8 @@ export interface ListItem {
   readonly boxes: boolean[];
   /** Traps cost points when checked, and aren't needed to complete the list. */
   readonly trap: boolean;
+  /** Golden items give several times the points. */
+  readonly golden: boolean;
 }
 
 export interface ActiveList {

@@ -47,17 +47,13 @@ for (const [name, viewport] of Object.entries({
     test("pages follow each other, and rows check their next box", async ({ game }, testInfo) => {
       await game.page.emulateMedia({ reducedMotion: "reduce" });
       await game.openPaused("/?debug");
-      await game.page.getByRole("button", { name: "Dev options" }).click();
-      await game.page.getByRole("switch").click();
-      await game.shopButton.click();
-      for (const { title } of UPGRADES) await game.upgrade(title).click();
-      await game.listsButton.click();
+      await game.getUpgrades(UPGRADES.map(({ title }) => title));
       await game.finishList();
 
       const title = await game.listTitle();
       for (const page of [1, 2, 3]) {
         await expect(game.title).toContainText(`(${page}/3)`);
-        await expect(game.title).toContainText("(+48 pts)"); // 15 items and a trap, on 3 pages.
+        await expect(game.title).toContainText("(+80 pts)"); // 15 items and a trap, times 1 + 2 + 2.
         expect(await game.listTitle()).toBe(title);
         const overflow = await game.page.evaluate(
           () => document.documentElement.scrollWidth - document.documentElement.clientWidth

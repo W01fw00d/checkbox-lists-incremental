@@ -28,7 +28,10 @@ export interface UpgradeContent {
   readonly ability?: Ability;
 }
 
-/** The shop places these on screen by itself, from their parents and order. */
+/**
+ * The shop places these on screen by itself, from their parents and order. Arms that share an
+ * upgrade are neighbors: typos, mice and, as the arms go around in a circle, the red pen.
+ */
 export const UPGRADES: readonly UpgradeContent[] = [
   {
     id: "working-pen",
@@ -37,6 +40,25 @@ export const UPGRADES: readonly UpgradeContent[] = [
     cost: 10,
     parentId: null,
     pointsPerCheck: 1,
+  },
+
+  {
+    id: "red-traps",
+    title: "Teacher's red pen",
+    description: "Marks the items you should not check. It enjoys this.",
+    cost: 40,
+    parentId: "working-pen",
+    pointsPerCheck: 0,
+    ability: "red-traps",
+  },
+  {
+    id: "golden-items",
+    title: "Gold ink",
+    description: "Some items in new lists turn golden, and give 5 times the points.",
+    cost: 250,
+    parentId: "red-traps",
+    pointsPerCheck: 0,
+    ability: "golden-items",
   },
 
   {
@@ -185,25 +207,6 @@ export const UPGRADES: readonly UpgradeContent[] = [
   },
 
   {
-    id: "red-traps",
-    title: "Teacher's red pen",
-    description: "Marks the items you should not check. It enjoys this.",
-    cost: 40,
-    parentId: "working-pen",
-    pointsPerCheck: 0,
-    ability: "red-traps",
-  },
-  {
-    id: "golden-items",
-    title: "Gold ink",
-    description: "Some items in new lists turn golden, and give 5 times the points.",
-    cost: 250,
-    parentId: "red-traps",
-    pointsPerCheck: 0,
-    ability: "golden-items",
-  },
-
-  {
     id: "fix-typos",
     title: "Half a dictionary",
     description:
@@ -265,7 +268,8 @@ export const UPGRADES: readonly UpgradeContent[] = [
     title: "Night school for mice",
     description: "They stop clicking on traps. They have started taking notes.",
     cost: 1200,
-    parentId: "third-mouse",
+    parentId: "mouse",
+    alsoNeeds: "red-traps",
     pointsPerCheck: 0,
     ability: "clever-mice",
   },

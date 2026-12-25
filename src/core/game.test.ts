@@ -452,22 +452,26 @@ describe("saving", () => {
   });
 });
 
-it("has one central upgrade, and every other one listed after its parent", () => {
+it("has one central upgrade, and every other one listed after the ones it needs", () => {
   const ids = UPGRADES.map(({ id }) => id);
   expect(new Set(ids).size).toBe(ids.length);
   expect(UPGRADES.filter(({ parentId }) => parentId === null)).toHaveLength(1);
-  UPGRADES.forEach(({ parentId }, index) => {
+  UPGRADES.forEach(({ parentId, alsoNeeds }, index) => {
     if (parentId !== null) expect(ids.slice(0, index)).toContain(parentId);
+    if (alsoNeeds !== undefined) expect(ids.slice(0, index)).toContain(alsoNeeds);
   });
 });
 
-it("reveals an upgrade that needs two others only once both are bought", () => {
+it.each([
+  ["careful-mice", "mouse", "fix-typos"],
+  ["clever-mice", "mouse", "red-traps"],
+])("reveals %s only once both %s and %s are bought", (id, first, second) => {
   const { state } = newGame(LISTS, []);
-  const etiquette = UPGRADES.find(({ id }) => id === "careful-mice")!;
-  const status = (...upgrades: string[]) => upgradeStatus(etiquette, { ...state, upgrades });
-  expect(status("mouse")).toBe("hidden");
-  expect(status("fix-typos")).toBe("hidden");
-  expect(status("mouse", "fix-typos")).toBe("unaffordable");
+  const upgrade = UPGRADES.find((each) => each.id === id)!;
+  const status = (...upgrades: string[]) => upgradeStatus(upgrade, { ...state, upgrades });
+  expect(status(first)).toBe("hidden");
+  expect(status(second)).toBe("hidden");
+  expect(status(first, second)).toBe("unaffordable");
 });
 
 it("has 10 different traps", () => {

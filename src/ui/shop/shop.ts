@@ -1,8 +1,11 @@
 import type { Ability, UpgradeContent } from "../../content";
 import { upgradeStatus, type GameState, type UpgradeStatus } from "../../core";
 import { formatNumber, getElement } from "../dom";
-import { layoutTree } from "./tree-layout";
+import { layoutTree, smallestDistance } from "./tree-layout";
 import "./shop.css";
+
+/** A touch this long only reads the description, so lifting the finger doesn't buy the upgrade. */
+const HOLD_MS = 500;
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 
@@ -25,6 +28,7 @@ export function createShop(
   const treeEl = getElement("shop-tree");
   const detailsEl = getElement("shop-details");
   const positions = layoutTree(upgrades);
+  treeEl.style.setProperty("--distance", String(smallestDistance([...positions.values()])));
 
   const linesEl = document.createElementNS(SVG_NS, "svg");
   linesEl.setAttribute("viewBox", "-1 -1 2 2");
@@ -49,7 +53,15 @@ export function createShop(
     cost.className = "upgrade-cost";
     button.append(gain, cost);
 
-    button.addEventListener("click", () => onBuy(upgrade.id));
+    let touchedAt: number | undefined;
+    button.addEventListener("pointerdown", ({ pointerType, timeStamp }) => {
+      touchedAt = pointerType === "mouse" ? undefined : timeStamp;
+    });
+    button.addEventListener("click", ({ detail, timeStamp }) => {
+      // Clicks from the keyboard have no detail.
+      const held = detail > 0 && touchedAt !== undefined && timeStamp - touchedAt >= HOLD_MS;
+      if (!held) onBuy(upgrade.id);
+    });
     button.addEventListener("pointerenter", () => showDetails(upgrade));
     button.addEventListener("focus", () => showDetails(upgrade));
     treeEl.append(button);

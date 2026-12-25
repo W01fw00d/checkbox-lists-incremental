@@ -38,40 +38,6 @@ function isList(value: unknown): value is ActiveList {
   return isPageComplete(items) ? isAmount(exitMsLeft) : exitMsLeft === null;
 }
 
-/** Updates data saved by older versions of the game. Leaves the rest as is. */
-export function migrateSave(value: unknown): unknown {
-  return addDefaults(addPages(value));
-}
-
-/** Saves from before lists had pages and items had several boxes. */
-function addPages(value: unknown): unknown {
-  if (!isObject(value) || !isObject(value.list) || !Array.isArray(value.list.items)) return value;
-  const { items, ...list } = value.list;
-  const page = (items as unknown[]).map((item) =>
-    isObject(item) ? { text: item.text, boxes: [item.checked], trap: false } : item
-  );
-  return { ...value, list: { ...list, pages: [page], page: 0 } };
-}
-
-/** Saves from before some features existed: golden items, typos, mice, quotes and counters. */
-function addDefaults(value: unknown): unknown {
-  if (!isObject(value) || !isObject(value.list) || !Array.isArray(value.list.pages)) return value;
-  const pages = (value.list.pages as unknown[]).map((page) =>
-    Array.isArray(page)
-      ? (page as unknown[]).map((item) =>
-          isObject(item) ? { golden: false, typo: null, ...item } : item
-        )
-      : page
-  );
-  return {
-    mice: [],
-    quotes: [],
-    counters: {},
-    ...value,
-    list: { quote: null, ...value.list, pages },
-  };
-}
-
 /** Whether a value that was saved earlier, or edited by hand, is a state the game can resume. */
 export function isGameState(value: unknown): value is GameState {
   return (

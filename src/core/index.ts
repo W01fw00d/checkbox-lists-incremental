@@ -12,5 +12,5 @@ export {
   upgradeStatus,
   type UpgradeStatus,
 } from "./rules";
-export { isGameState, migrateSave } from "./saved-state";
+export { isGameState } from "./saved-state";
 export type { ActiveList, GameState, ListItem, Mouse } from "./state";

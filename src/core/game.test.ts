@@ -19,7 +19,7 @@ import {
   LIST_EXIT_MS,
   upgradeStatus,
 } from "./rules";
-import { isGameState, migrateSave } from "./saved-state";
+import { isGameState } from "./saved-state";
 import type { GameState } from "./state";
 
 const makeList = (id: string, size: number): ListContent => ({
@@ -412,39 +412,6 @@ describe("saving", () => {
     completeList(game);
     game.tick(LIST_EXIT_MS);
     expect(game.state.list.contentId).toBe("new");
-  });
-
-  it("resumes games saved before lists had pages", () => {
-    const { pages, page, ...list } = saveAndLoad(newGame(lists, [])).list;
-    const items = [
-      { text: "x", checked: true },
-      { text: "y", checked: false },
-    ];
-    const old = { points: 1, upgrades: [], queue: [], list: { ...list, items } };
-    expect(isGameState(old)).toBe(false);
-    const saved = migrateSave(old);
-    if (!isGameState(saved)) throw new Error("Rejected");
-
-    const game = newGame(lists, [], saved);
-    expect(game.checkItem(0)).toBe(false);
-    game.checkItem(1);
-    expect(game.state.points).toBe(4);
-  });
-
-  it("resumes games saved before there were golden items, typos, mice, quotes and counters", () => {
-    const state = saveAndLoad(newGame(lists, []));
-    const old = structuredClone(state);
-    for (const item of old.list.pages.flat()) {
-      delete item.golden;
-      delete item.typo;
-    }
-    delete old.list.quote;
-    for (const key of ["mice", "quotes", "counters"]) delete old[key];
-    expect(isGameState(old)).toBe(false);
-    expect(migrateSave(old)).toEqual(state);
-
-    state.list.pages[0][0].golden = true;
-    expect(migrateSave(state)).toEqual(state);
   });
 
   it("rejects data that can't be resumed", () => {

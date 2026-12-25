@@ -47,7 +47,7 @@ test("buying costs points, reveals more upgrades and improves checkboxes", async
   await game.upgrade(ROOT).click();
   await expect(game.points).toHaveText("0");
   await expect(game.upgrade(ROOT)).toContainText("Owned");
-  await expect(game.upgrades).toHaveCount(7);
+  await expect(game.upgrades).toHaveCount(8);
 
   await game.listsButton.click();
   await game.checkboxes.first().click();

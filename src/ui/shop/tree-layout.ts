@@ -7,30 +7,43 @@ export interface Position {
 
 /**
  * Places the tree in rings around its center, inside a circle of radius 1. Each
- * branch gets a slice of the circle in proportion to its number of end points,
- * so branches never overlap. Uses the whole tree, hidden upgrades included, so
+ * branch gets a slice of the circle in proportion to the room it needs, so
+ * branches never overlap. Uses the whole tree, hidden upgrades included, so
  * upgrades don't move as others are revealed.
  */
 export function layoutTree(upgrades: readonly UpgradeContent[]): Map<string, Position> {
   const childrenOf = (id: string | null) => upgrades.filter(({ parentId }) => parentId === id);
-  const countEnds = (id: string): number =>
-    childrenOf(id).reduce((sum, child) => sum + countEnds(child.id), 0) || 1;
+  const countRings = (id: string): number =>
+    Math.max(0, ...childrenOf(id).map((child) => 1 + countRings(child.id)));
+  const roots = childrenOf(null);
+  const maxDepth = Math.max(1, ...roots.map(({ id }) => countRings(id)));
+
+  // An upgrade on the outer ring needs a room of 1. Inner rings are smaller, so there the same
+  // upgrade needs a bigger share of the circle, even without upgrades after it.
+  const roomFor = (id: string, depth: number): number =>
+    Math.max(
+      maxDepth / depth,
+      childrenOf(id).reduce((sum, child) => sum + roomFor(child.id, depth + 1), 0)
+    );
 
   const polar: { id: string; depth: number; angle: number }[] = [];
   const place = (id: string, depth: number, start: number, size: number) => {
     polar.push({ id, depth, angle: start + size / 2 });
-    const sizePerEnd = size / countEnds(id);
+    const children = childrenOf(id).map((child) => ({
+      id: child.id,
+      room: roomFor(child.id, depth + 1),
+    }));
+    const total = children.reduce((sum, { room }) => sum + room, 0);
     let childStart = start;
-    for (const child of childrenOf(id)) {
-      const childSize = sizePerEnd * countEnds(child.id);
+    for (const child of children) {
+      const childSize = (size * child.room) / total;
       place(child.id, depth + 1, childStart, childSize);
       childStart += childSize;
     }
   };
   // Starts here so that the first of four branches points straight up.
-  for (const root of childrenOf(null)) place(root.id, 0, -0.75 * Math.PI, 2 * Math.PI);
+  for (const root of roots) place(root.id, 0, -0.75 * Math.PI, 2 * Math.PI);
 
-  const maxDepth = Math.max(1, ...polar.map(({ depth }) => depth));
   return new Map(
     polar.map(({ id, depth, angle }) => {
       const radius = depth / maxDepth;

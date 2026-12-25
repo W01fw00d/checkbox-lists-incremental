@@ -83,6 +83,15 @@ export const UPGRADES: readonly UpgradeContent[] = [
     pointsPerCheck: 0,
     ability: "red-traps",
   },
+  {
+    id: "skip-checked",
+    title: "Tab key with ambition",
+    description: "Tab jumps over the checked items. It has places to be.",
+    cost: 60,
+    parentId: "working-pen",
+    pointsPerCheck: 0,
+    ability: "skip-checked",
+  },
 
   {
     id: "coffee-for-coffee",
@@ -174,15 +183,6 @@ export const UPGRADES: readonly UpgradeContent[] = [
     parentId: "bigger-checkboxes",
     pointsPerCheck: 0,
     ability: "collapse-checked",
-  },
-  {
-    id: "skip-checked",
-    title: "Tab key with ambition",
-    description: "Tab jumps over the checked items. It has places to be.",
-    cost: 60,
-    parentId: "red-traps",
-    pointsPerCheck: 0,
-    ability: "skip-checked",
   },
   {
     id: "golden-items",

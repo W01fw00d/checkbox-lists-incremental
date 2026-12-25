@@ -11,7 +11,7 @@ const LOSS_COLOR = "rgb(179, 38, 30)";
 
 test("Tab skips the checked items once the upgrade is bought", async ({ game }) => {
   await game.open("/?debug");
-  await game.getUpgrades([ROOT, RED_PEN, SKIP]);
+  await game.getUpgrades([ROOT, SKIP]);
   const boxes = await game.checkboxes.all();
   await boxes[0]!.click();
   await boxes[2]!.click();

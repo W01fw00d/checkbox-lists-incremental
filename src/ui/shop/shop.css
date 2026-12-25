@@ -87,7 +87,7 @@
 
 @media (max-width: 30rem) {
   #shop-tree {
-    --node: 3rem;
+    --node: 2.875rem;
   }
 
   .upgrade-gain {

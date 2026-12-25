@@ -1,3 +1,6 @@
+/** Something an upgrade changes other than points. */
+export type Ability = "clickable-rows" | "bigger-checkboxes" | "faster-lists";
+
 export interface UpgradeContent {
   /** Stable and unique: game state refers to upgrades by id. */
   readonly id: string;
@@ -8,6 +11,7 @@ export interface UpgradeContent {
   readonly parentId: string | null;
   /** Points added to every checkbox checked from then on. */
   readonly pointsPerCheck: number;
+  readonly ability?: Ability;
 }
 
 /** The shop places these on screen by itself, from their parents and order. */
@@ -52,6 +56,15 @@ export const UPGRADES: readonly UpgradeContent[] = [
     cost: 60,
     parentId: "working-pen",
     pointsPerCheck: 1,
+  },
+  {
+    id: "clickable-rows",
+    title: "Generous aim",
+    description: "Click anywhere on a row to check it. Close enough counts.",
+    cost: 20,
+    parentId: "working-pen",
+    pointsPerCheck: 0,
+    ability: "clickable-rows",
   },
 
   {
@@ -117,5 +130,23 @@ export const UPGRADES: readonly UpgradeContent[] = [
     cost: 400,
     parentId: "motivational-poster",
     pointsPerCheck: 4,
+  },
+  {
+    id: "bigger-checkboxes",
+    title: "Bigger checkboxes",
+    description: "Same boxes, but they've been eating well.",
+    cost: 80,
+    parentId: "clickable-rows",
+    pointsPerCheck: 0,
+    ability: "bigger-checkboxes",
+  },
+  {
+    id: "faster-lists",
+    title: "Paper shredder",
+    description: "Completed lists disappear faster. So does the evidence.",
+    cost: 100,
+    parentId: "clickable-rows",
+    pointsPerCheck: 0,
+    ability: "faster-lists",
   },
 ];

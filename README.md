@@ -13,6 +13,8 @@ npm run build    # type-check and build to dist/
 npm run format   # Prettier
 ```
 
+Add `?debug` to the address of the game to get a page of dev options, such as free upgrades.
+
 ## Contributing
 
 The architecture and code conventions are in [AGENTS.md](AGENTS.md).

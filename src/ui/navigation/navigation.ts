@@ -7,6 +7,7 @@ const VIEWS = {
   "show-shop": "shop",
   "show-stats": "stats",
   "show-options": "options",
+  "show-dev-options": "dev-options",
 };
 
 export function setUpNavigation(): void {

@@ -1,14 +1,54 @@
-import type { UpgradeContent } from "../content";
-import type { ActiveList, GameState } from "./state";
+import type { Ability, UpgradeContent } from "../content";
+import type { ActiveList, GameState, ListItem } from "./state";
 
 /** Points for checking an item before any upgrades. */
 export const BASE_POINTS_PER_CHECK = 1;
 
-/** How long a completed list stays before the next one replaces it. */
+/** Points lost for checking a trap, as long as the player has them. */
+export const TRAP_PENALTY = 2;
+
+/** Share of the lists that have a trap. */
+export const TRAP_RATE = 0.25;
+
+/** Share of the items that have several checkboxes. */
+export const MULTI_BOX_RATE = 0.1;
+export const MAX_BOXES = 3;
+
+/** Points earned in total before lists can have one, two and three pages. */
+const PAGE_THRESHOLDS = [0, 100, 500];
+
+/** How long a completed page stays before the next one, or the next list, replaces it. */
 export const LIST_EXIT_MS = 600;
+export const FAST_LIST_EXIT_MS = 250;
+
+export function listExitMs(abilities: ReadonlySet<Ability>): number {
+  return abilities.has("faster-lists") ? FAST_LIST_EXIT_MS : LIST_EXIT_MS;
+}
 
 export function completionBonus(list: ActiveList): number {
-  return list.items.length;
+  return list.pages.flat().length * list.pages.length;
+}
+
+export function currentItems({ pages, page }: ActiveList): readonly ListItem[] {
+  return pages[page] ?? [];
+}
+
+export function isChecked({ boxes }: ListItem): boolean {
+  return boxes.every(Boolean);
+}
+
+export function isPageComplete(items: readonly ListItem[]): boolean {
+  return items.every((item) => item.trap || isChecked(item));
+}
+
+/** The most pages a new list can have now. Points already spent on upgrades count too. */
+export function maxPages(
+  { points, upgrades: bought }: Pick<GameState, "points" | "upgrades">,
+  upgrades: Iterable<UpgradeContent>
+): number {
+  let earned = points;
+  for (const { id, cost } of upgrades) if (bought.includes(id)) earned += cost;
+  return PAGE_THRESHOLDS.filter((threshold) => earned >= threshold).length;
 }
 
 export function pointsPerCheck(
@@ -22,14 +62,27 @@ export function pointsPerCheck(
   return points;
 }
 
+/** Everything the bought upgrades allow, besides giving more points. */
+export function ownedAbilities(
+  { upgrades: bought }: Readonly<GameState>,
+  upgrades: Iterable<UpgradeContent>
+): Set<Ability> {
+  const abilities = new Set<Ability>();
+  for (const { id, ability } of upgrades) {
+    if (ability && bought.includes(id)) abilities.add(ability);
+  }
+  return abilities;
+}
+
 /** Hidden upgrades can't be seen or bought until their parent is bought. */
 export type UpgradeStatus = "hidden" | "unaffordable" | "affordable" | "owned";
 
 export function upgradeStatus(
   { id, parentId, cost }: UpgradeContent,
-  { points, upgrades: bought }: Readonly<GameState>
+  { points, upgrades: bought }: Readonly<GameState>,
+  freeUpgrades = false
 ): UpgradeStatus {
   if (bought.includes(id)) return "owned";
   if (parentId !== null && !bought.includes(parentId)) return "hidden";
-  return points >= cost ? "affordable" : "unaffordable";
+  return freeUpgrades || points >= cost ? "affordable" : "unaffordable";
 }

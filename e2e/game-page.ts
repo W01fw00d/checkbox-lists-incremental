@@ -1,5 +1,9 @@
 import { test as base, expect, type Locator, type Page } from "@playwright/test";
+import { TRAPS } from "../src/content";
 import { LIST_EXIT_MS } from "../src/core";
+
+const escapeRegExp = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const TRAP = new RegExp(TRAPS.map(escapeRegExp).join("|"));
 
 export class GamePage {
   readonly points: Locator;
@@ -7,6 +11,8 @@ export class GamePage {
   readonly card: Locator;
   readonly title: Locator;
   readonly checkboxes: Locator;
+  /** The checkboxes of the items that aren't traps. */
+  readonly safeCheckboxes: Locator;
   readonly listsButton: Locator;
   readonly shopButton: Locator;
   readonly statsButton: Locator;
@@ -20,6 +26,10 @@ export class GamePage {
     this.card = page.locator("#list-slot > section");
     this.title = page.getByRole("heading", { level: 1 });
     this.checkboxes = page.getByRole("checkbox");
+    this.safeCheckboxes = page
+      .getByRole("listitem")
+      .filter({ hasNotText: TRAP })
+      .getByRole("checkbox");
     this.listsButton = page.getByRole("button", { name: "Lists", exact: true });
     this.shopButton = page.getByRole("button", { name: "Shop", exact: true });
     this.statsButton = page.getByRole("button", { name: "Stats", exact: true });
@@ -32,15 +42,15 @@ export class GamePage {
     return [this.listsButton, this.shopButton, this.statsButton, this.optionsButton];
   }
 
-  async open(): Promise<void> {
-    await this.page.goto("/");
+  async open(path = "/"): Promise<void> {
+    await this.page.goto(path);
     await expect(this.card).toBeVisible();
   }
 
   /** Opens the game with its clock stopped: time only passes through passTime. */
-  async openPaused(): Promise<void> {
+  async openPaused(path?: string): Promise<void> {
     await this.page.clock.install({ time: 0 });
-    await this.open();
+    await this.open(path);
     await this.page.clock.pauseAt(60_000);
   }
 
@@ -54,24 +64,37 @@ export class GamePage {
 
   async listTitle(): Promise<string> {
     const text = await this.title.innerText();
-    return text.replace(/\s*\(\+\d+ pts\)$/, "");
+    return text.replace(/(\s*\(\d\/\d\))?\s*\(\+\d+ pts\)$/, "");
   }
 
   async checkAll(): Promise<void> {
-    for (const checkbox of await this.checkboxes.all()) await checkbox.click();
+    for (const checkbox of await this.safeCheckboxes.all()) await checkbox.click();
   }
 
   /** Completes the list and waits for the next one. Needs openPaused. */
   async finishList(): Promise<void> {
-    await this.checkAll();
-    await this.passTime(LIST_EXIT_MS + 100);
-    await expect(this.card).not.toContainClass("leaving");
+    const [, page = "1", pages = "1"] = /\((\d)\/(\d)\)/.exec(await this.title.innerText()) ?? [];
+    for (let left = Number(pages) - Number(page) + 1; left > 0; left--) {
+      await this.checkAll();
+      await this.passTime(LIST_EXIT_MS + 100);
+      await expect(this.card).not.toContainClass("leaving");
+    }
   }
 }
 
 /** Provides the game page, and fails any test during which the browser reports an error. */
-export const test = base.extend<{ game: GamePage }>({
-  game: async ({ page }, use) => {
+export const test = base.extend<{ game: GamePage; lists: "plain" | "hardest" }>({
+  /**
+   * Plain lists have no traps and one box per item, as the game deals those only for low
+   * random numbers. The hardest lists have all of them, and as many pages as they can.
+   */
+  lists: ["plain", { option: true }],
+  game: async ({ page, lists }, use) => {
+    await page.addInitScript((plain) => {
+      const { random } = Math;
+      Math.random = () => (plain ? 0.5 + random() / 2 : 0);
+    }, lists === "plain");
+
     const errors: string[] = [];
     page.on("pageerror", (error) => errors.push(error.message));
     page.on("console", (message) => {

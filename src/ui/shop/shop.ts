@@ -4,6 +4,9 @@ import { formatNumber, getElement } from "../dom";
 import { layoutTree, smallestDistance } from "./tree-layout";
 import "./shop.css";
 
+/** A touch this long only reads the description, so lifting the finger doesn't buy the upgrade. */
+const HOLD_MS = 500;
+
 const SVG_NS = "http://www.w3.org/2000/svg";
 
 const ABILITIES: Record<Ability, { readonly symbol: string; readonly label: string }> = {
@@ -50,7 +53,15 @@ export function createShop(
     cost.className = "upgrade-cost";
     button.append(gain, cost);
 
-    button.addEventListener("click", () => onBuy(upgrade.id));
+    let touchedAt: number | undefined;
+    button.addEventListener("pointerdown", ({ pointerType, timeStamp }) => {
+      touchedAt = pointerType === "mouse" ? undefined : timeStamp;
+    });
+    button.addEventListener("click", ({ detail, timeStamp }) => {
+      // Clicks from the keyboard have no detail.
+      const held = detail > 0 && touchedAt !== undefined && timeStamp - touchedAt >= HOLD_MS;
+      if (!held) onBuy(upgrade.id);
+    });
     button.addEventListener("pointerenter", () => showDetails(upgrade));
     button.addEventListener("focus", () => showDetails(upgrade));
     treeEl.append(button);

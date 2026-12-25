@@ -123,3 +123,31 @@ for (const [name, viewport] of Object.entries({
     });
   });
 }
+
+test.describe("on a touch screen", () => {
+  test.use({ viewport: { width: 375, height: 812 }, hasTouch: true, isMobile: true });
+
+  test("holding an upgrade only shows its description, and a tap buys it", async ({ game }) => {
+    await game.open("/?debug");
+    await game.getUpgrades([]);
+    await game.shopButton.click();
+    const { title, description } = UPGRADES[0]!;
+    const { x, y, width, height } = (await game.upgrade(title).boundingBox())!;
+    const touch = { x: x + width / 2, y: y + height / 2 };
+
+    const cdp = await game.page.context().newCDPSession(game.page);
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [touch] });
+    // Real time, as the browser itself decides what a long touch is.
+    await new Promise((resolve) => setTimeout(resolve, 1000));
+    await expect(game.page.locator("#shop-details")).toContainText(description);
+    // Desktop browsers don't select text on a long touch, so this can only check the style.
+    await expect(game.upgrade(title)).toHaveCSS("user-select", "none");
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+    // Gives a purchase time to show.
+    await game.page.waitForTimeout(200);
+    await expect(game.upgrade(title)).toContainText("Free");
+
+    await game.upgrade(title).tap();
+    await expect(game.upgrade(title)).toContainText("Owned");
+  });
+});

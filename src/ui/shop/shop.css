@@ -23,6 +23,9 @@
   width: min(100%, max(3rem / (var(--node-share)), min(34rem, 100dvh - 19rem)));
   aspect-ratio: 1;
   margin: 1rem auto;
+  /* Holding a finger on an upgrade shows its description, not the menu for selected text. */
+  -webkit-user-select: none;
+  user-select: none;
 }
 
 #shop-tree > * {

@@ -2,7 +2,7 @@ import { QUOTES } from "../src/content";
 import { MOUSE_CLICK_MS } from "../src/core";
 import { expect, test } from "./game-page";
 
-const MICE = ["A pen that works", "A mouse", "A second mouse"];
+const MICE = ["A pen that works", "Automatic mice", "Automatic mice"];
 
 test("mice move to their boxes and click them, also from other pages", async ({
   game,
@@ -53,7 +53,7 @@ test.describe("with a quote on the list", () => {
       "A pen that works",
       "Bigger checkboxes",
       "Gravity",
-      "A mouse",
+      "Automatic mice",
       "Mice in a queue",
       "Book club for mice",
     ]);

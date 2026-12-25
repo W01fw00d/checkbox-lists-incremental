@@ -10,6 +10,7 @@ import { dealQueue, type Random } from "./deck";
 import { isSameText } from "./make-typo";
 import { isMouseTarget, pickMouseTarget } from "./mice";
 import {
+  boughtLevel,
   completionBonus,
   currentItems,
   GOLDEN_MULTIPLIER,
@@ -19,6 +20,7 @@ import {
   maxPages,
   MOUSE_CLICK_MS,
   mouseCount,
+  nextLevel,
   ownedAbilities,
   pointsPerCheck,
   TRAP_PENALTY,
@@ -118,15 +120,16 @@ export class Game {
     return true;
   }
 
-  /** Buys an upgrade. Returns false and changes nothing if it can't be bought now. */
+  /** Buys the next level of an upgrade. Returns false and changes nothing if it can't be bought now. */
   buyUpgrade(id: string): boolean {
     const upgrade = this.#upgrades.get(id);
-    if (!upgrade || upgradeStatus(upgrade, this.#state, this.freeUpgrades) !== "affordable") {
+    const level = upgrade && nextLevel(upgrade, this.#state);
+    if (!level || upgradeStatus(upgrade, this.#state, this.freeUpgrades) !== "affordable") {
       return false;
     }
 
-    if (!this.freeUpgrades) this.#changePoints(-upgrade.cost);
-    this.#state.upgrades.push(id);
+    if (!this.freeUpgrades) this.#changePoints(-level.cost);
+    this.#state.upgrades[id] = boughtLevel(upgrade, this.#state) + 1;
     this.#count("upgrades");
     return true;
   }
@@ -143,7 +146,7 @@ export class Game {
   }
 
   #newGame(previous?: ActiveList): GameState {
-    const progress = { points: 0, upgrades: [], queue: [], mice: [], quotes: [], counters: {} };
+    const progress = { points: 0, upgrades: {}, queue: [], mice: [], quotes: [], counters: {} };
     return { ...progress, list: this.#dealList(progress, previous) };
   }
 

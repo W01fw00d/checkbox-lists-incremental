@@ -67,7 +67,7 @@ test("particles appear next to the cursor, or the focused box for the keyboard",
 
 test("what mice earn in the background only shows in the score", async ({ game }) => {
   await game.openPaused("/?debug");
-  await game.getUpgrades(["A pen that works", "A mouse"]);
+  await game.getUpgrades(["A pen that works", "Automatic mice"]);
   await game.page.clock.fastForward(60_000); // No frames in between, like a background tab.
   await expect(game.points).not.toHaveText("0");
   await expect(game.particles).toHaveCount(0);

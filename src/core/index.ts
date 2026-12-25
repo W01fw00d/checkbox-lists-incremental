@@ -1,5 +1,6 @@
 export { Game, type GameContent } from "./game";
 export {
+  boughtLevel,
   canBuyUpgrade,
   completionBonus,
   currentItems,
@@ -8,6 +9,7 @@ export {
   LIST_EXIT_MS,
   MOUSE_CLICK_MS,
   listExitMs,
+  nextLevel,
   ownedAbilities,
   pointsPerCheck,
   upgradeStatus,

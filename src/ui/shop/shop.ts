@@ -1,5 +1,11 @@
-import type { Ability, UpgradeContent } from "../../content";
-import { upgradeStatus, type GameState, type UpgradeStatus } from "../../core";
+import { upgradeLevels, type Ability, type UpgradeContent } from "../../content";
+import {
+  boughtLevel,
+  nextLevel,
+  upgradeStatus,
+  type GameState,
+  type UpgradeStatus,
+} from "../../core";
 import { formatNumber, getElement } from "../dom";
 import { layoutTree, smallestDistance } from "./tree-layout";
 import "./shop.css";
@@ -18,7 +24,7 @@ const ABILITIES: Record<Ability, { readonly symbol: string; readonly label: stri
   "better-page-bonus": { symbol: "×", label: "better bonus for lists with pages" },
   "fix-typos": { symbol: "✎", label: "texts can be edited to fix typos" },
   "red-typos": { symbol: "Aa", label: "typos are painted red" },
-  "auto-mouse": { symbol: "➤", label: "one more mouse that clicks by itself" },
+  "auto-mouse": { symbol: "➤", label: "one more mouse for each level" },
   "careful-mice": { symbol: "abc", label: "mice leave typos alone" },
   "clever-mice": { symbol: "IQ", label: "mice don't click on traps" },
   "orderly-mice": { symbol: "1st", label: "mice start with the first item" },
@@ -65,6 +71,12 @@ export function createShop(
     const cost = document.createElement("span");
     cost.className = "upgrade-cost";
     button.append(gain, cost);
+    const levels = upgradeLevels(upgrade).length;
+    const progress = document.createElement("span");
+    if (levels > 1) {
+      progress.className = "upgrade-progress";
+      button.append(progress);
+    }
 
     let touchedAt: number | undefined;
     button.addEventListener("pointerdown", ({ pointerType, timeStamp }) => {
@@ -94,36 +106,56 @@ export function createShop(
       upgrade,
       button,
       cost,
+      levels,
+      progress,
       lines,
       label,
+      level: undefined as number | undefined,
       status: undefined as UpgradeStatus | undefined,
       free: false,
     };
   });
 
+  let detailed: UpgradeContent | undefined;
+  let shownState: Readonly<GameState> | undefined;
+
+  /** Describes the next level of an upgrade, or its last one once it has them all. */
   function showDetails(upgrade: UpgradeContent): void {
+    detailed = upgrade;
+    if (!shownState) return;
+    const levels = upgradeLevels(upgrade);
     const title = document.createElement("strong");
     title.textContent = upgrade.title;
+    if (levels.length > 1) {
+      title.textContent += ` ${boughtLevel(upgrade, shownState)}/${levels.length}`;
+    }
     const description = document.createElement("span");
-    description.textContent = upgrade.description;
+    description.textContent = (nextLevel(upgrade, shownState) ?? levels.at(-1)!).description;
     detailsEl.replaceChildren(title, description);
   }
 
   return (state, freeUpgrades) => {
+    shownState = state;
     for (const node of nodes) {
-      const { upgrade, button, cost, lines, label } = node;
+      const { upgrade, button, cost, levels, progress, lines, label } = node;
       const status = upgradeStatus(upgrade, state, freeUpgrades);
-      if (status === node.status && freeUpgrades === node.free) continue;
+      const level = boughtLevel(upgrade, state);
+      if (status === node.status && level === node.level && freeUpgrades === node.free) continue;
+      node.level = level;
       node.status = status;
       node.free = freeUpgrades;
 
-      const price = freeUpgrades ? "Free" : `${formatNumber(upgrade.cost)} pts`;
-      cost.textContent = status === "owned" ? "Owned" : price;
+      const next = nextLevel(upgrade, state);
+      const price = freeUpgrades ? "Free" : `${formatNumber(next?.cost ?? 0)} pts`;
+      cost.textContent = next ? price : "Owned";
+      if (levels > 1) progress.textContent = `${level}/${levels}`;
       button.hidden = status === "hidden";
       button.dataset.status = status;
       // Not `disabled`, so its details can still be read with the keyboard.
       button.setAttribute("aria-disabled", String(status !== "affordable"));
-      button.setAttribute("aria-label", `${upgrade.title}: ${label}, ${cost.textContent}`);
+      const name = levels > 1 ? `${upgrade.title} ${progress.textContent}` : upgrade.title;
+      button.setAttribute("aria-label", `${name}: ${label}, ${cost.textContent}`);
+      if (upgrade === detailed) showDetails(upgrade);
       for (const line of lines) line.classList.toggle("hidden", status === "hidden");
     }
   };

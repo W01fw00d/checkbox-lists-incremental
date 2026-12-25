@@ -54,7 +54,7 @@ function playing(abilities: Ability[], items: ListItem[], random = plain, extra 
   const state: GameState = {
     ...fresh,
     points: 10,
-    upgrades: upgrades.map(({ id }) => id),
+    upgrades: Object.fromEntries(upgrades.map(({ id }) => [id, 1])),
     list: { ...fresh.list, pages: [items], page: 0 },
     ...extra,
   };
@@ -295,7 +295,10 @@ it("keeps the mice busy after a long time in the background", () => {
   };
   const game = new Game(content);
   game.freeUpgrades = true;
-  for (const { id } of UPGRADES) if (id !== "careful-mice") game.buyUpgrade(id);
+  for (const { id } of UPGRADES) {
+    if (id !== "careful-mice") while (game.buyUpgrade(id));
+  }
+  expect(game.state.upgrades.mouse).toBe(3);
   for (let step = 0; step < 20 * 3600; step++) game.tick(50);
   expect(game.state.counters["mouse-checks"]).toBeGreaterThan(1500);
   expect(game.state.counters["mouse-traps"]).toBeUndefined();

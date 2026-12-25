@@ -1,5 +1,5 @@
-import { UPGRADES } from "../src/content";
-import { expect, test, type GamePage } from "./game-page";
+import { upgradeLevels, UPGRADES } from "../src/content";
+import { EVERY_LEVEL, expect, test, type GamePage } from "./game-page";
 
 const ROOT = "A pen that works";
 
@@ -73,6 +73,30 @@ test("buying costs points, reveals more upgrades and improves checkboxes", async
   await expect(game.points).toHaveText("2");
 });
 
+test("an upgrade with levels is bought several times, and describes the next one", async ({
+  game,
+}, testInfo) => {
+  await game.open("/?debug");
+  await game.getUpgrades([ROOT]);
+  await game.shopButton.click();
+  const mice = game.upgrade("Automatic mice");
+  const details = game.page.locator("#shop-details");
+  const { description, moreLevels = [] } = UPGRADES.find(({ id }) => id === "mouse")!;
+
+  await mice.hover();
+  await expect(mice).toContainText("0/3");
+  await expect(details).toHaveText(`Automatic mice 0/3${description}`);
+  await mice.click();
+  await expect(mice).toContainText("1/3");
+  await expect(details).toHaveText(`Automatic mice 1/3${moreLevels[0]!.description}`);
+  await game.page.screenshot({ path: testInfo.outputPath("levels.png") });
+  await mice.click();
+  await mice.click();
+  await expect(mice).toHaveAccessibleName(/^Automatic mice 3\/3: .*, Owned$/);
+  await game.listsButton.click();
+  await expect(game.page.locator(".mouse")).toHaveCount(3);
+});
+
 for (const [name, viewport] of Object.entries({
   desktop: { width: 1280, height: 800 },
   mobile: { width: 375, height: 812 },
@@ -85,14 +109,19 @@ for (const [name, viewport] of Object.entries({
       await game.page.emulateMedia({ reducedMotion: "reduce" });
       await game.openPaused();
 
-      for (const { title, cost } of UPGRADES) {
+      const levels = UPGRADES.flatMap((upgrade) =>
+        upgradeLevels(upgrade).map(({ cost }, index, { length }) => {
+          return { title: upgrade.title, cost, done: index === length - 1 };
+        })
+      );
+      for (const { title, cost, done } of levels) {
         await game.listsButton.click();
         while (Number((await game.points.innerText()).replace(",", "")) < cost) {
           await game.finishList();
         }
         await game.shopButton.click();
         await game.upgrade(title).click();
-        await expect(game.upgrade(title)).toContainText("Owned");
+        if (done) await expect(game.upgrade(title)).toContainText("Owned");
         if (title === ROOT) await game.page.screenshot({ path: testInfo.outputPath("start.png") });
       }
 
@@ -126,7 +155,7 @@ for (const [name, viewport] of Object.entries({
     test("upgrades don't overlap", async ({ game }, testInfo) => {
       await game.page.emulateMedia({ reducedMotion: "reduce" });
       await game.open("/?debug");
-      await game.getUpgrades(UPGRADES.map(({ title }) => title));
+      await game.getUpgrades(EVERY_LEVEL);
       await game.shopButton.click();
       await expect(game.upgrades).toHaveCount(UPGRADES.length);
 

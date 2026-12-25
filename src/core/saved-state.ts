@@ -47,7 +47,8 @@ export function isGameState(value: unknown): value is GameState {
     isAmount(value.points) &&
     isList(value.list) &&
     isStrings(value.queue) &&
-    isStrings(value.upgrades) &&
+    isObject(value.upgrades) &&
+    Object.values(value.upgrades).every(isAmount) &&
     Array.isArray(value.mice) &&
     value.mice.every(isMouse) &&
     isStrings(value.quotes) &&

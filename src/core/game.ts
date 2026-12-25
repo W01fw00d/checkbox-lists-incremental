@@ -131,6 +131,11 @@ export class Game {
     return true;
   }
 
+  /** Whether mice leave the items with typos to the player, once the upgrade is bought. */
+  setMiceLeaveTypos(leave: boolean): void {
+    this.#state.miceLeaveTypos = leave;
+  }
+
   /** Starts over, losing all progress. */
   reset(): void {
     this.#state = this.#newGame(this.#state.list);
@@ -143,7 +148,15 @@ export class Game {
   }
 
   #newGame(previous?: ActiveList): GameState {
-    const progress = { points: 0, upgrades: [], queue: [], mice: [], quotes: [], counters: {} };
+    const progress = {
+      points: 0,
+      upgrades: [],
+      queue: [],
+      mice: [],
+      miceLeaveTypos: true,
+      quotes: [],
+      counters: {},
+    };
     return { ...progress, list: this.#dealList(progress, previous) };
   }
 

@@ -50,6 +50,7 @@ export function isGameState(value: unknown): value is GameState {
     isStrings(value.upgrades) &&
     Array.isArray(value.mice) &&
     value.mice.every(isMouse) &&
+    typeof value.miceLeaveTypos === "boolean" &&
     isStrings(value.quotes) &&
     isObject(value.counters) &&
     Object.values(value.counters).every(isAmount)

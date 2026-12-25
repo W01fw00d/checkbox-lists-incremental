@@ -55,6 +55,49 @@ button:focus-visible {
   outline-offset: 2px;
 }
 
+.switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.875rem;
+  cursor: pointer;
+}
+
+.switch input {
+  appearance: none;
+  flex: none;
+  width: 3.25rem;
+  height: 1.75rem;
+  margin: 0;
+  padding: 0.25rem;
+  border: 2px solid var(--paper);
+  border-radius: 1rem;
+  background: var(--desk-dark);
+  cursor: inherit;
+}
+
+.switch input::before {
+  content: "";
+  display: block;
+  width: 1rem;
+  height: 1rem;
+  border-radius: 50%;
+  background: var(--paper);
+  transition: translate 150ms;
+}
+
+.switch input:checked {
+  background: var(--gain);
+}
+
+.switch input:checked::before {
+  translate: 1.5rem;
+}
+
+.switch input:focus-visible {
+  outline: 3px solid var(--highlight);
+  outline-offset: 2px;
+}
+
 @media (max-width: 30rem) {
   main {
     padding: 1.5rem 0.5rem;

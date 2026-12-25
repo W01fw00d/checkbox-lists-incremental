@@ -128,6 +128,10 @@ describe("mice", () => {
     polite.tick(MOUSE_CLICK_MS * 3);
     expect(boxes(polite)).toEqual([[false]]);
     expect(polite.state.mice[0]?.target).toBeNull();
+
+    polite.setMiceLeaveTypos(false);
+    polite.tick(MOUSE_CLICK_MS);
+    expect(boxes(polite)).toEqual([[true]]);
   });
 
   it("go for the first items with the upgrade, but still fall for traps", () => {

@@ -8,6 +8,6 @@ it("puts the first upgrade in the center and the rest around it without overlaps
   expect(positions[0]).toEqual({ x: 0, y: 0 });
 
   for (const { x, y } of positions) expect(Math.hypot(x, y)).toBeLessThanOrEqual(1.0001);
-  // Upgrades shrink to fit this distance, so any less makes them hard to read on a phone.
-  expect(smallestDistance(positions)).toBeGreaterThan(0.4);
+  // The tree grows to keep this distance readable, so any less makes it too big for a window.
+  expect(smallestDistance(positions)).toBeGreaterThan(0.3);
 });

@@ -1,13 +1,17 @@
 /** Something an upgrade changes other than points. */
 export type Ability =
-  | "clickable-rows"
   | "bigger-checkboxes"
   | "faster-lists"
   | "red-traps"
   | "skip-checked"
   | "golden-items"
   | "better-page-bonus"
-  | "collapse-checked";
+  | "collapse-checked"
+  | "fix-typos"
+  | "red-typos"
+  | "auto-mouse"
+  | "careful-mice"
+  | "clever-mice";
 
 export interface UpgradeContent {
   /** Stable and unique: game state refers to upgrades by id. */
@@ -17,6 +21,8 @@ export interface UpgradeContent {
   readonly cost: number;
   /** The upgrade that reveals this one once bought, or null for the center of the tree. */
   readonly parentId: string | null;
+  /** Another upgrade that has to be bought too, before this one is revealed. */
+  readonly alsoNeeds?: string;
   /** Points added to every checkbox checked from then on. */
   readonly pointsPerCheck: number;
   readonly ability?: Ability;
@@ -66,6 +72,15 @@ export const UPGRADES: readonly UpgradeContent[] = [
     pointsPerCheck: 1,
   },
   {
+    id: "skip-checked",
+    title: "Tab key with ambition",
+    description: "Tab jumps over the checked items. It has places to be.",
+    cost: 60,
+    parentId: "working-pen",
+    pointsPerCheck: 0,
+    ability: "skip-checked",
+  },
+  {
     id: "bigger-checkboxes",
     title: "Bigger checkboxes",
     description: "Same boxes, but they've been eating well.",
@@ -84,13 +99,23 @@ export const UPGRADES: readonly UpgradeContent[] = [
     ability: "red-traps",
   },
   {
-    id: "skip-checked",
-    title: "Tab key with ambition",
-    description: "Tab jumps over the checked items. It has places to be.",
-    cost: 60,
+    id: "fix-typos",
+    title: "Half a dictionary",
+    description:
+      "Click a text, or press Enter on its box, to edit it. Fixed typos give 3 times the points.",
+    cost: 90,
     parentId: "working-pen",
     pointsPerCheck: 0,
-    ability: "skip-checked",
+    ability: "fix-typos",
+  },
+  {
+    id: "mouse",
+    title: "A mouse",
+    description: "Clicks a box every 3 seconds. Falls for the odd trap.",
+    cost: 150,
+    parentId: "working-pen",
+    pointsPerCheck: 0,
+    ability: "auto-mouse",
   },
 
   {
@@ -158,15 +183,6 @@ export const UPGRADES: readonly UpgradeContent[] = [
     pointsPerCheck: 4,
   },
   {
-    id: "clickable-rows",
-    title: "Generous aim",
-    description: "Click anywhere on a row to check it. Close enough counts.",
-    cost: 80,
-    parentId: "bigger-checkboxes",
-    pointsPerCheck: 0,
-    ability: "clickable-rows",
-  },
-  {
     id: "faster-lists",
     title: "Paper shredder",
     description: "Completed lists disappear faster. So does the evidence.",
@@ -201,5 +217,51 @@ export const UPGRADES: readonly UpgradeContent[] = [
     parentId: "red-traps",
     pointsPerCheck: 0,
     ability: "better-page-bonus",
+  },
+  {
+    id: "red-typos",
+    title: "Angry proofreader",
+    description: "Paints the misspelt words red, and sighs.",
+    cost: 160,
+    parentId: "fix-typos",
+    pointsPerCheck: 0,
+    ability: "red-typos",
+  },
+  {
+    id: "careful-mice",
+    title: "Mouse etiquette",
+    description: "The mice leave the items with typos to you.",
+    cost: 350,
+    parentId: "mouse",
+    alsoNeeds: "fix-typos",
+    pointsPerCheck: 0,
+    ability: "careful-mice",
+  },
+  {
+    id: "second-mouse",
+    title: "A second mouse",
+    description: "The first one looked lonely.",
+    cost: 400,
+    parentId: "mouse",
+    pointsPerCheck: 0,
+    ability: "auto-mouse",
+  },
+  {
+    id: "third-mouse",
+    title: "A third mouse",
+    description: "Nobody bought this one. It just came.",
+    cost: 800,
+    parentId: "second-mouse",
+    pointsPerCheck: 0,
+    ability: "auto-mouse",
+  },
+  {
+    id: "clever-mice",
+    title: "Night school for mice",
+    description: "They stop clicking on traps. They have started taking notes.",
+    cost: 1200,
+    parentId: "third-mouse",
+    pointsPerCheck: 0,
+    ability: "clever-mice",
   },
 ];

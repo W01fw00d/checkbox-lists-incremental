@@ -1,1 +1,1 @@
-export { createListCard, type CheckHandler, type ListCard } from "./list-card";
+export { createListCard, type ListCard, type ListHandlers } from "./list-card";

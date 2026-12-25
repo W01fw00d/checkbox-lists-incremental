@@ -63,11 +63,11 @@ test.describe("in the hardest lists", () => {
 
   test("only the trap is painted red, once the upgrade is bought", async ({ game }) => {
     await game.open("/?debug");
-    const trap = game.page.getByRole("listitem").filter({ hasText: TRAPS[0] }).locator("label");
+    const trap = game.page.getByRole("listitem").filter({ hasText: TRAPS[0] }).locator(".row");
     await expect(trap).not.toHaveCSS("color", LOSS_COLOR);
     await game.getUpgrades([ROOT, RED_PEN]);
     await expect(trap).toHaveCSS("color", LOSS_COLOR);
-    const other = game.page.getByRole("listitem").nth(1).locator("label");
+    const other = game.page.getByRole("listitem").nth(2).locator(".row");
     await expect(other).not.toHaveCSS("color", LOSS_COLOR);
   });
 });

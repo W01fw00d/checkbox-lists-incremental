@@ -26,14 +26,14 @@ test("a trap costs points, stays checked and isn't needed to finish", async ({ g
 
 test("an item is only done after all its boxes", async ({ game }) => {
   await game.open();
-  const row = game.page.getByRole("listitem").nth(1);
+  const row = game.page.getByRole("listitem").nth(2); // After a quote and the trap.
   const boxes = await row.getByRole("checkbox").all();
   for (const box of boxes.reverse()) {
-    await expect(row.locator("label")).not.toContainClass("done");
+    await expect(row.locator(".row")).not.toContainClass("done");
     await expect(game.points).toHaveText("0");
     await box.click();
   }
-  await expect(row.locator("label")).toContainClass("done");
+  await expect(row.locator(".row")).toContainClass("done");
   await expect(game.points).toHaveText("1");
 });
 
@@ -44,7 +44,7 @@ for (const [name, viewport] of Object.entries({
   test.describe(name, () => {
     test.use({ viewport });
 
-    test("pages follow each other, and rows check their next box", async ({ game }, testInfo) => {
+    test("pages follow each other, and fit on screen", async ({ game }, testInfo) => {
       await game.page.emulateMedia({ reducedMotion: "reduce" });
       await game.openPaused("/?debug");
       await game.getUpgrades(UPGRADES.map(({ title }) => title));
@@ -60,16 +60,12 @@ for (const [name, viewport] of Object.entries({
         );
         expect(overflow, "horizontal overflow").toBe(0);
 
-        const text = game.page.getByRole("listitem").last().locator("label > span");
-        for (let i = 0; i < 2; i++) await text.click();
+        const boxes = game.page.getByRole("listitem").last().getByRole("checkbox");
+        for (let i = 0; i < 2; i++) await boxes.nth(i).click();
         await game.page.screenshot({
           path: testInfo.outputPath(`page-${page}.png`),
           fullPage: true,
         });
-        await expect(
-          game.page.getByRole("listitem").last().getByRole("checkbox", { checked: true })
-        ).toHaveCount(2);
-
         await game.page.evaluate(() =>
           document
             .querySelectorAll<HTMLElement>(".card li:has(input + input) input:not(:checked)")

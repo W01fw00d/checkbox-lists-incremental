@@ -10,7 +10,7 @@ What the state alone can't tell, such as a check and a bonus earned at once, `Ga
 
 | Path           | Responsibility                                                   |
 | -------------- | ---------------------------------------------------------------- |
-| `src/content/` | Lists and upgrades, as plain data                                |
+| `src/content/` | Lists, upgrades, quotes and achievements, as plain data          |
 | `src/core/`    | State and rules. Never uses the DOM, so it is tested without one |
 | `src/loop/`    | Central loop: advances the game in fixed steps, then renders     |
 | `src/storage/` | Saves the state in the browser and loads it                      |
@@ -29,12 +29,16 @@ Files directly in `src/ui/` are shared: helpers, the icon, and `base.css` for pa
 
 ## Saving
 
-`main.ts` saves after every check and purchase, the only things that make progress. If something makes progress by itself, such as auto-clickers, save that on a timer and when the page is hidden instead of on every step.
+`main.ts` saves after everything the player does that makes progress. The mice make progress by themselves, so theirs is saved every few seconds and when the page is hidden.
 
 `isGameState` decides whether saved data can be resumed. Update it with every change to `GameState`, or older saves are either lost or break the game. `migrateSave` brings older saves up to date first.
 
-## Where auto-clickers fit
+## Mice
 
-- State: an array of cursors in `GameState`, each with a target item **index** and its progress.
-- Logic: one more system called from `Game.tick`. It clicks through `checkItem`, like the player does.
-- View: turns each cursor's target and progress into a position on screen. Pixels stay out of `core`.
+- State: `mice` in `GameState`, each with a target item **index** and the time since it chose it.
+- Logic: `Game.tick` moves them, and they click like the player does.
+- View: `src/ui/mice/` turns each target and time into a position on screen. Pixels stay out of `core`.
+
+## Achievements
+
+Each one is a goal for a counter in `GameState`. Counters only go up, so what is unlocked follows from them and isn't saved.

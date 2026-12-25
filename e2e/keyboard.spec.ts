@@ -26,8 +26,7 @@ test("in the shop, Tab only reaches what is visible", async ({ game }) => {
 
   // Focus starts on the Shop button that was just clicked.
   for (const stop of [
-    game.statsButton,
-    game.optionsButton,
+    ...game.sidebarButtons.slice(2),
     game.upgrades.first(),
     ...game.sidebarButtons,
   ]) {

@@ -46,20 +46,65 @@
   border-top: 1px solid var(--rule);
 }
 
-.card label {
+.card .row {
   display: flex;
   align-items: center;
   gap: 0.875rem;
   min-height: 3.25rem;
   padding: 0.5rem 0;
-  user-select: none;
-  /* Only the box itself can be clicked until the upgrade for whole rows is bought. */
-  pointer-events: none;
 }
 
-.card.clickable-rows label {
+.card .text {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.card .text[contenteditable="plaintext-only"] {
+  align-self: stretch;
+  align-content: center;
+  cursor: text;
+}
+
+.card .text:focus {
+  outline: 2px solid var(--desk);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+.card .red-typos .typo {
+  color: var(--loss);
+}
+
+.card .quote {
+  display: block;
+  width: 100%;
+  min-height: 3.25rem;
+  padding: 0.5rem 0;
+  border: 0;
+  background: none;
+  color: var(--desk);
+  font: inherit;
+  font-style: italic;
+  text-align: start;
   cursor: pointer;
-  pointer-events: auto;
+}
+
+.card .quote:hover:not(.saved) {
+  text-decoration: underline;
+}
+
+.card .quote:focus-visible {
+  outline-color: var(--desk);
+}
+
+.card .quote.saved {
+  color: var(--faded);
+  cursor: default;
+}
+
+.card .quote.saved::after {
+  content: " (saved)";
 }
 
 .card input {
@@ -69,7 +114,6 @@
   margin: 0;
   accent-color: var(--gain);
   cursor: pointer;
-  pointer-events: auto;
 }
 
 /* Fills the height of a row, so rows stay the same size. */
@@ -83,11 +127,11 @@
   outline-offset: 2px;
 }
 
-.card.red-traps label.trap {
+.card.red-traps .row.trap {
   color: var(--loss);
 }
 
-.card label.golden {
+.card .row.golden {
   background: linear-gradient(90deg, var(--highlight), transparent);
   /* Reaches past the text on both sides, without moving it. */
   margin: 0 -0.75rem;
@@ -95,12 +139,12 @@
   border-radius: 4px;
 }
 
-.card label.done {
+.card .row.done {
   color: var(--faded);
   text-decoration: line-through;
 }
 
-.card label.sprung input {
+.card .row.sprung input {
   accent-color: var(--loss);
 }
 
@@ -110,7 +154,6 @@
 }
 
 /* Stops the browser from shading the checkbox on hover and press. */
-.card label.done,
 .card input:checked {
   pointer-events: none;
 }

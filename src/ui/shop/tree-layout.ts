@@ -5,51 +5,44 @@ export interface Position {
   readonly y: number;
 }
 
+/** How far the inner ring is from the center. The outer one is at 1. */
+const INNER_RADIUS = 0.58;
+
+/** The part of the outer ring that an upgrade on the inner ring needs, even with none after it. */
+const INNER_ROOM = 1.5;
+
 /**
- * Places the tree in rings around its center, inside a circle of radius 1. Each
+ * Places the tree in two rings around its center, inside a circle of radius 1. Each
  * branch gets a slice of the circle in proportion to the room it needs, so
- * branches never overlap. Uses the whole tree, hidden upgrades included, so
- * upgrades don't move as others are revealed.
+ * branches never overlap. Longer branches go on along the outer ring, as more
+ * rings would leave less space between upgrades. Uses the whole tree, hidden
+ * upgrades included, so upgrades don't move as others are revealed.
  */
 export function layoutTree(upgrades: readonly UpgradeContent[]): Map<string, Position> {
   const childrenOf = (id: string | null) => upgrades.filter(({ parentId }) => parentId === id);
-  const countRings = (id: string): number =>
-    Math.max(0, ...childrenOf(id).map((child) => 1 + countRings(child.id)));
-  const roots = childrenOf(null);
-  const maxDepth = Math.max(1, ...roots.map(({ id }) => countRings(id)));
+  const allAfter = (id: string): string[] =>
+    childrenOf(id).flatMap((child) => [child.id, ...allAfter(child.id)]);
 
-  // An upgrade on the outer ring needs a room of 1. Inner rings are smaller, so there the same
-  // upgrade needs a bigger share of the circle, even without upgrades after it.
-  const roomFor = (id: string, depth: number): number =>
-    Math.max(
-      maxDepth / depth,
-      childrenOf(id).reduce((sum, child) => sum + roomFor(child.id, depth + 1), 0)
-    );
+  const root = childrenOf(null)[0];
+  if (!root) return new Map();
+  const branches = childrenOf(root.id).map(({ id }) => {
+    const outer = allAfter(id);
+    return { id, outer, room: Math.max(INNER_ROOM, outer.length) };
+  });
+  const totalRoom = branches.reduce((sum, { room }) => sum + room, 0);
 
-  const polar: { id: string; depth: number; angle: number }[] = [];
-  const place = (id: string, depth: number, start: number, size: number) => {
-    polar.push({ id, depth, angle: start + size / 2 });
-    const children = childrenOf(id).map((child) => ({
-      id: child.id,
-      room: roomFor(child.id, depth + 1),
-    }));
-    const total = children.reduce((sum, { room }) => sum + room, 0);
-    let childStart = start;
-    for (const child of children) {
-      const childSize = (size * child.room) / total;
-      place(child.id, depth + 1, childStart, childSize);
-      childStart += childSize;
-    }
-  };
-  // Starts here so that the first of four branches points straight up.
-  for (const root of roots) place(root.id, 0, -0.75 * Math.PI, 2 * Math.PI);
+  const positions = new Map([[root.id, { x: 0, y: 0 }]]);
+  const place = (id: string, radius: number, angle: number) =>
+    positions.set(id, { x: radius * Math.cos(angle), y: radius * Math.sin(angle) });
 
-  return new Map(
-    polar.map(({ id, depth, angle }) => {
-      const radius = depth / maxDepth;
-      return [id, { x: radius * Math.cos(angle), y: radius * Math.sin(angle) }];
-    })
-  );
+  let start = -0.75 * Math.PI;
+  for (const { id, outer, room } of branches) {
+    const size = (2 * Math.PI * room) / totalRoom;
+    place(id, INNER_RADIUS, start + size / 2);
+    outer.forEach((child, index) => place(child, 1, start + ((index + 0.5) * size) / outer.length));
+    start += size;
+  }
+  return positions;
 }
 
 /** The distance between the two closest positions. */

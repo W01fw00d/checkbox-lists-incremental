@@ -7,11 +7,14 @@ export type Ability =
   | "golden-items"
   | "better-page-bonus"
   | "collapse-checked"
+  | "collapse-boxes"
   | "fix-typos"
   | "red-typos"
   | "auto-mouse"
   | "careful-mice"
-  | "clever-mice";
+  | "clever-mice"
+  | "orderly-mice"
+  | "quote-mice";
 
 export interface UpgradeContent {
   /** Stable and unique: game state refers to upgrades by id. */
@@ -29,8 +32,8 @@ export interface UpgradeContent {
 }
 
 /**
- * The shop places these on screen by itself, from their parents and order. Arms that share an
- * upgrade are neighbors: typos, mice and, as the arms go around in a circle, the red pen.
+ * The shop places these on screen by itself, from their parents and order. This order leaves the
+ * most space between them, and the fewest crossed lines to upgrades that need two others.
  */
 export const UPGRADES: readonly UpgradeContent[] = [
   {
@@ -59,6 +62,63 @@ export const UPGRADES: readonly UpgradeContent[] = [
     parentId: "red-traps",
     pointsPerCheck: 0,
     ability: "golden-items",
+  },
+
+  {
+    id: "better-page-bonus",
+    title: "Better stapler",
+    description: "Every page after the first counts double for the bonus.",
+    cost: 300,
+    parentId: "working-pen",
+    pointsPerCheck: 0,
+    ability: "better-page-bonus",
+  },
+
+  {
+    id: "bigger-checkboxes",
+    title: "Bigger checkboxes",
+    description: "Same boxes, but they've been eating well.",
+    cost: 20,
+    parentId: "working-pen",
+    pointsPerCheck: 0,
+    ability: "bigger-checkboxes",
+  },
+  {
+    id: "collapse-checked",
+    title: "Gravity",
+    description: "Checked items collapse, and the next one falls under your mouse.",
+    cost: 200,
+    parentId: "bigger-checkboxes",
+    pointsPerCheck: 0,
+    ability: "collapse-checked",
+  },
+  {
+    id: "collapse-boxes",
+    title: "Pocket gravity",
+    description: "In items with several boxes, the next box slides under your mouse, too.",
+    cost: 300,
+    parentId: "collapse-checked",
+    pointsPerCheck: 0,
+    ability: "collapse-boxes",
+  },
+  {
+    id: "faster-lists",
+    title: "Paper shredder",
+    description: "Completed lists disappear faster. So does the evidence.",
+    cost: 100,
+    parentId: "bigger-checkboxes",
+    pointsPerCheck: 0,
+    ability: "faster-lists",
+  },
+
+  {
+    id: "skip-checked",
+    title: "Tab key with ambition",
+    description: "Tab jumps over the checked items. It has places to be.",
+    cost: 60,
+    parentId: "working-pen",
+    pointsPerCheck: 0,
+    ability: "skip-checked",
   },
 
   {
@@ -159,54 +219,6 @@ export const UPGRADES: readonly UpgradeContent[] = [
   },
 
   {
-    id: "skip-checked",
-    title: "Tab key with ambition",
-    description: "Tab jumps over the checked items. It has places to be.",
-    cost: 60,
-    parentId: "working-pen",
-    pointsPerCheck: 0,
-    ability: "skip-checked",
-  },
-
-  {
-    id: "bigger-checkboxes",
-    title: "Bigger checkboxes",
-    description: "Same boxes, but they've been eating well.",
-    cost: 20,
-    parentId: "working-pen",
-    pointsPerCheck: 0,
-    ability: "bigger-checkboxes",
-  },
-  {
-    id: "faster-lists",
-    title: "Paper shredder",
-    description: "Completed lists disappear faster. So does the evidence.",
-    cost: 100,
-    parentId: "bigger-checkboxes",
-    pointsPerCheck: 0,
-    ability: "faster-lists",
-  },
-  {
-    id: "collapse-checked",
-    title: "Gravity",
-    description: "Checked items collapse, and the next one falls under your mouse.",
-    cost: 200,
-    parentId: "bigger-checkboxes",
-    pointsPerCheck: 0,
-    ability: "collapse-checked",
-  },
-
-  {
-    id: "better-page-bonus",
-    title: "Better stapler",
-    description: "Every page after the first counts double for the bonus.",
-    cost: 300,
-    parentId: "working-pen",
-    pointsPerCheck: 0,
-    ability: "better-page-bonus",
-  },
-
-  {
     id: "fix-typos",
     title: "Half a dictionary",
     description:
@@ -234,6 +246,16 @@ export const UPGRADES: readonly UpgradeContent[] = [
     parentId: "working-pen",
     pointsPerCheck: 0,
     ability: "auto-mouse",
+  },
+  {
+    id: "clever-mice",
+    title: "Night school for mice",
+    description: "They stop clicking on traps. They have started taking notes.",
+    cost: 1200,
+    parentId: "mouse",
+    alsoNeeds: "red-traps",
+    pointsPerCheck: 0,
+    ability: "clever-mice",
   },
   {
     id: "careful-mice",
@@ -264,13 +286,22 @@ export const UPGRADES: readonly UpgradeContent[] = [
     ability: "auto-mouse",
   },
   {
-    id: "clever-mice",
-    title: "Night school for mice",
-    description: "They stop clicking on traps. They have started taking notes.",
-    cost: 1200,
+    id: "orderly-mice",
+    title: "Mice in a queue",
+    description: "They start with the first box on the list. It was a long meeting.",
+    cost: 700,
     parentId: "mouse",
-    alsoNeeds: "red-traps",
+    alsoNeeds: "collapse-checked",
     pointsPerCheck: 0,
-    ability: "clever-mice",
+    ability: "orderly-mice",
+  },
+  {
+    id: "quote-mice",
+    title: "Book club for mice",
+    description: "They save the quotes first. They say the book was better.",
+    cost: 900,
+    parentId: "orderly-mice",
+    pointsPerCheck: 0,
+    ability: "quote-mice",
   },
 ];

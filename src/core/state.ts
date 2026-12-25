@@ -21,10 +21,13 @@ export interface HiddenQuote {
   readonly position: number;
 }
 
+/** The index of an item, or the quote of the page. */
+export type MouseTarget = number | "quote";
+
 /** A mouse that clicks by itself. */
 export interface Mouse {
-  /** Index of the item it is moving to, or null while there is nothing for it to do. */
-  target: number | null;
+  /** What it is moving to, or null while there is nothing for it to do. */
+  target: MouseTarget | null;
   /** Time since it chose the target. */
   movedMs: number;
 }

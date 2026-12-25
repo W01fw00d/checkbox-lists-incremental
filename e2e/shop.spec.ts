@@ -39,6 +39,25 @@ test("an upgrade that is too expensive can't be bought", async ({ game }) => {
   await expect(game.upgrades).toHaveCount(1);
 });
 
+test("a yellow point on the shop button tells when an upgrade can be bought", async ({
+  game,
+}, testInfo) => {
+  await game.openPaused();
+  const notice = game.shopButton.locator(".notice");
+  await expect(notice).toBeHidden();
+  await game.finishList();
+  await expect(notice).toBeVisible();
+  await expect(game.shopButton).toHaveAccessibleDescription("An upgrade can be bought");
+  await game.page.screenshot({ path: testInfo.outputPath("notice.png") });
+
+  await game.shopButton.click();
+  await expect(notice).toBeVisible();
+  await game.page.screenshot({ path: testInfo.outputPath("notice-in-shop.png") });
+  await game.upgrade(ROOT).click();
+  await expect(notice, "nothing else is cheap enough").toBeHidden();
+  await expect(game.shopButton).toHaveAccessibleDescription("");
+});
+
 test("buying costs points, reveals more upgrades and improves checkboxes", async ({ game }) => {
   await game.openPaused();
   await game.finishList();

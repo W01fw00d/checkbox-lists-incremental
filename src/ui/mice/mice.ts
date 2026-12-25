@@ -1,4 +1,4 @@
-import { MOUSE_CLICK_MS, type Mouse } from "../../core";
+import { MOUSE_CLICK_MS, type Mouse, type MouseTarget } from "../../core";
 import "./mice.css";
 
 interface Position {
@@ -6,12 +6,12 @@ interface Position {
   readonly y: number;
 }
 
-/** Share of the time for a click that a mouse is moving. Then it stays on the box. */
+/** Share of the time for a click that a mouse is moving. Then it stays on its target. */
 const MOVING_SHARE = 0.75;
 
 export interface Mice {
-  /** Draws every mouse on its way to its box. */
-  update(mice: readonly Mouse[], getBox: (index: number) => HTMLElement | undefined): void;
+  /** Draws every mouse on its way to its target. */
+  update(mice: readonly Mouse[], getTarget: (target: MouseTarget) => HTMLElement | undefined): void;
   /** Where a mouse is on screen, or undefined if it can't be seen. */
   getPosition(index: number): Position | undefined;
 }
@@ -39,7 +39,7 @@ export function createMice(container: HTMLElement): Mice {
   };
 
   return {
-    update(mice, getBox) {
+    update(mice, getTarget) {
       if (!container.checkVisibility()) return;
       while (shown.length < mice.length) add();
       for (const { element } of shown.splice(mice.length)) element.remove();
@@ -47,7 +47,7 @@ export function createMice(container: HTMLElement): Mice {
       mice.forEach(({ target, movedMs }, index) => {
         const mouse = shown[index]!;
         if (!mouse.element.isConnected) container.append(mouse.element);
-        const box = target === null ? undefined : getBox(target)?.getBoundingClientRect();
+        const box = target === null ? undefined : getTarget(target)?.getBoundingClientRect();
         if (movedMs < mouse.movedMs) mouse.from = mouse.now; // It has chosen another target.
         mouse.movedMs = movedMs;
         if (box) {

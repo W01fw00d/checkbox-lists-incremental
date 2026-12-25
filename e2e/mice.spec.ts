@@ -1,3 +1,4 @@
+import { QUOTES } from "../src/content";
 import { MOUSE_CLICK_MS } from "../src/core";
 import { expect, test } from "./game-page";
 
@@ -41,4 +42,35 @@ test("mice move to their boxes and click them, also from other pages", async ({
   await game.page.reload();
   expect(Number(saved)).toBeGreaterThan(8);
   expect(Number(await game.points.innerText())).toBeGreaterThanOrEqual(8);
+});
+
+test.describe("with a quote on the list", () => {
+  test.use({ lists: "hardest" });
+
+  test("a mouse moves to the quote first, and saves it", async ({ game }) => {
+    await game.openPaused("/?debug");
+    await game.getUpgrades([
+      "A pen that works",
+      "Bigger checkboxes",
+      "Gravity",
+      "A mouse",
+      "Mice in a queue",
+      "Book club for mice",
+    ]);
+    await game.card.evaluate((card) => Promise.all(card.getAnimations().map((a) => a.finished)));
+    const quote = game.card.getByRole("button", { name: QUOTES[0]!.text });
+    await game.passTime(MOUSE_CLICK_MS - 200);
+    const box = (await quote.boundingBox())!;
+    const mouse = (await game.page.locator(".mouse").boundingBox())!;
+    expect(mouse.x).toBeGreaterThan(box.x);
+    expect(mouse.y).toBeGreaterThan(box.y);
+    expect(mouse.y).toBeLessThan(box.y + box.height);
+
+    await game.passTime(400);
+    await expect(quote).toBeHidden();
+    await game.passTime(5000); // Saves now and then.
+    await game.page.reload();
+    await game.quotesButton.click();
+    await expect(game.page.getByRole("region", { name: "Quotes" })).toContainText(QUOTES[0]!.text);
+  });
 });

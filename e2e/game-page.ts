@@ -70,7 +70,9 @@ export class GamePage {
   }
 
   upgrade(title: string): Locator {
-    return this.upgrades.and(this.page.getByRole("button", { name: `${title}:` }));
+    return this.upgrades.and(
+      this.page.getByRole("button", { name: new RegExp(`^${escapeRegExp(title)}:`) })
+    );
   }
 
   /** Buys upgrades for free, and goes back to the lists. Needs the ?debug address. */

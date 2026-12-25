@@ -1,5 +1,5 @@
 import type { AchievementContent, QuoteContent, UpgradeContent } from "../../content";
-import { ownedAbilities, type GameState } from "../../core";
+import { canBuyUpgrade, ownedAbilities, type GameState } from "../../core";
 import { createAchievements } from "../achievements";
 import { setUpDevOptions } from "../dev-options";
 import { formatNumber, getElement } from "../dom";
@@ -40,6 +40,7 @@ export function createView(
 ): View {
   const pointsEl = getElement("points");
   const slotEl = getElement("list-slot");
+  const shopNoticeEl = getElement("shop-notice");
   trapFocus(getElement("game"));
   setUpNavigation();
   setUpOptions(handlers.onDeleteSave);
@@ -77,8 +78,14 @@ export function createView(
     }
     const quoteSaved = list.quote !== null && state.quotes.includes(list.quote.id);
     card.update(list, ownedAbilities(state, upgrades), quoteSaved);
-    mice.update(state.mice, card.getBox);
+    mice.update(state.mice, card.getTarget);
     updateShop(state, freeUpgrades);
+    const canBuy = canBuyUpgrade(state, upgrades, freeUpgrades);
+    if (shopNoticeEl.hidden === canBuy) {
+      shopNoticeEl.hidden = !canBuy;
+      // Emptied too, as it describes the button to screen readers even while hidden.
+      shopNoticeEl.textContent = canBuy ? "An upgrade can be bought" : "";
+    }
     updateStats(state);
     updateQuotes(state);
     achievementsPage.update(state);

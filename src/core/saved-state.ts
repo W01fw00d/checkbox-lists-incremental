@@ -17,7 +17,9 @@ const isItem = (value: unknown): value is ListItem =>
   value.boxes.length > 0 &&
   value.boxes.every((box) => typeof box === "boolean");
 const isMouse = (value: unknown): value is Mouse =>
-  isObject(value) && (value.target === null || isAmount(value.target)) && isAmount(value.movedMs);
+  isObject(value) &&
+  (value.target === null || value.target === "quote" || isAmount(value.target)) &&
+  isAmount(value.movedMs);
 const isQuote = (value: unknown): value is HiddenQuote =>
   isObject(value) &&
   typeof value.id === "string" &&

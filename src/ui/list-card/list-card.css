@@ -148,8 +148,8 @@
   accent-color: var(--loss);
 }
 
-/* Boxes of the same item sit closer together. */
-.card input + input {
+/* Boxes of the same item sit closer together. The first one may be hidden. */
+.card input:not([hidden]) ~ input {
   margin-left: -0.375rem;
 }
 

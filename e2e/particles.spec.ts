@@ -1,3 +1,4 @@
+import { LIST_EXIT_MS, MOUSE_CLICK_MS } from "../src/core";
 import { expect, test, type GamePage } from "./game-page";
 
 /** Keeps particles where they appear until finishParticles, so they can be measured. */
@@ -62,6 +63,19 @@ test("particles appear next to the cursor, or the focused box for the keyboard",
   await game.page.keyboard.press("Space");
   const focused = (await game.checkboxes.nth(1).boundingBox())!;
   await expectNear(focused.x + focused.width, focused.y + focused.height / 2);
+});
+
+test("what mice earn in the background only shows in the score", async ({ game }) => {
+  await game.openPaused("/?debug");
+  await game.getUpgrades(["A pen that works", "A mouse"]);
+  await game.page.clock.fastForward(60_000); // No frames in between, like a background tab.
+  await expect(game.points).not.toHaveText("0");
+  await expect(game.particles).toHaveCount(0);
+
+  const points = await game.points.innerText();
+  await game.passTime(MOUSE_CLICK_MS + LIST_EXIT_MS);
+  await expect(game.points).not.toHaveText(points);
+  await expect(game.particles, "the player is back").not.toHaveCount(0);
 });
 
 test("particles go away by themselves", async ({ game }) => {

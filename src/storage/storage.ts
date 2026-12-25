@@ -1,11 +1,11 @@
-import { isGameState, type GameState } from "../core";
+import { isGameState, migrateSave, type GameState } from "../core";
 
 const KEY = "checkbox-lists-incremental";
 
 /** Returns the saved game, or undefined if there is none that can be resumed. */
 export function loadGame(): GameState | undefined {
   try {
-    const state: unknown = JSON.parse(localStorage.getItem(KEY) ?? "null");
+    const state = migrateSave(JSON.parse(localStorage.getItem(KEY) ?? "null"));
     return isGameState(state) ? state : undefined;
   } catch {
     return undefined; // Damaged data, or the browser blocks storage.

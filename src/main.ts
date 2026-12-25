@@ -1,19 +1,19 @@
-import { LISTS, UPGRADES } from "./content";
+import { LISTS, TRAPS, UPGRADES } from "./content";
 import { Game } from "./core";
 import { startLoop } from "./loop";
 import { deleteSave, loadGame, saveGame } from "./storage";
 import { createPointParticles } from "./ui/point-particles";
 import { createView } from "./ui/view";
 
-const game = new Game(LISTS, UPGRADES, loadGame());
+const game = new Game({ lists: LISTS, upgrades: UPGRADES, traps: TRAPS }, loadGame());
 game.onPointsChange = createPointParticles();
 
 // Clicks are shown at once instead of waiting for the next frame. They are also saved at
 // once: only they make progress, and the state is small enough to write every time.
 const debug = new URLSearchParams(location.search).has("debug");
 const updateView = createView(UPGRADES, debug, {
-  onCheck: (index) => {
-    const accepted = game.checkItem(index);
+  onCheck: (index, box) => {
+    const accepted = game.checkItem(index, box);
     if (accepted) saveGame(game.state);
     render();
     return accepted;

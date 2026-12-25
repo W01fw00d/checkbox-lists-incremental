@@ -37,6 +37,7 @@ export function createView(
 
   let shownPoints: number | undefined;
   let shownSerial: number | undefined;
+  let shownPage: number | undefined;
   let card: ListCard | undefined;
 
   return (state, freeUpgrades) => {
@@ -46,13 +47,14 @@ export function createView(
       shownPoints = points;
     }
 
-    if (!card || list.serial !== shownSerial) {
+    if (!card || list.serial !== shownSerial || list.page !== shownPage) {
       // Keep keyboard players in the list, without taking focus from elsewhere.
       const hadFocus = slotEl.contains(document.activeElement);
       card = createListCard(list, onCheck);
       slotEl.replaceChildren(card.element);
       if (hadFocus) card.focus();
       shownSerial = list.serial;
+      shownPage = list.page;
     }
     card.update(list, ownedAbilities(state, upgrades));
     updateShop(state, freeUpgrades);

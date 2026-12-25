@@ -1,6 +1,9 @@
 export interface ListItem {
   readonly text: string;
-  checked: boolean;
+  /** Whether each of its checkboxes is checked. Most items have only one. */
+  readonly boxes: boolean[];
+  /** Traps cost points when checked, and aren't needed to complete the list. */
+  readonly trap: boolean;
 }
 
 export interface ActiveList {
@@ -8,8 +11,10 @@ export interface ActiveList {
   readonly serial: number;
   readonly contentId: string;
   readonly title: string;
-  readonly items: ListItem[];
-  /** Time left before this list is replaced, or null while it still has unchecked items. */
+  readonly pages: readonly (readonly ListItem[])[];
+  /** Index of the page being shown. */
+  page: number;
+  /** Time left before this page is replaced, or null while it still has items to check. */
   exitMsLeft: number | null;
 }
 

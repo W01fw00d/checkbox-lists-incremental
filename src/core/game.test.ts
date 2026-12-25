@@ -1,32 +1,62 @@
 import { describe, expect, it } from "vitest";
-import { LISTS, UPGRADES, type ListContent, type UpgradeContent } from "../content";
+import { LISTS, TRAPS, UPGRADES, type ListContent, type UpgradeContent } from "../content";
 import { Game } from "./game";
-import { FAST_LIST_EXIT_MS, LIST_EXIT_MS, upgradeStatus } from "./rules";
-import { isGameState } from "./saved-state";
+import type { Random } from "./deck";
+import {
+  completionBonus,
+  currentItems,
+  FAST_LIST_EXIT_MS,
+  LIST_EXIT_MS,
+  upgradeStatus,
+} from "./rules";
+import { isGameState, migrateSave } from "./saved-state";
+import type { GameState } from "./state";
 
 const makeList = (id: string, size: number): ListContent => ({
   id,
   title: id,
-  items: Array.from({ length: size }, (_, i) => `${id} ${i}`),
+  pages: [Array.from({ length: size }, (_, i) => `${id} ${i}`)],
 });
 
-const completeList = (game: Game) => game.state.list.items.forEach((_, i) => game.checkItem(i));
+/** Deals lists with one page, no traps and one box per item. */
+const plain: Random = () => 0.99;
+/** Deals lists with every page they can have, a trap at the top and three boxes per item. */
+const hardest: Random = () => 0;
+
+const newGame = (
+  lists: readonly ListContent[],
+  upgrades: readonly UpgradeContent[],
+  saved?: GameState,
+  random = plain
+) => new Game({ lists, upgrades, traps: TRAPS }, saved, random);
+
+const completePage = (game: Game) =>
+  currentItems(game.state.list).forEach(({ boxes, trap }, i) => {
+    if (!trap) boxes.forEach(() => game.checkItem(i));
+  });
+
+const completeList = (game: Game) => {
+  for (let left = game.state.list.pages.length; left > 0; left--) {
+    completePage(game);
+    if (left > 1) game.tick(LIST_EXIT_MS);
+  }
+};
 
 describe("scoring", () => {
   it("gives 1 point per check", () => {
-    const game = new Game([makeList("a", 5)], []);
+    const game = newGame([makeList("a", 5)], []);
     expect(game.checkItem(3)).toBe(true);
     expect(game.state.points).toBe(1);
   });
 
   it.each([1, 5, 8])("gives a bonus equal to the length of a %i-item list", (size) => {
-    const game = new Game([makeList("a", size)], []);
+    const game = newGame([makeList("a", size)], []);
     completeList(game);
     expect(game.state.points).toBe(size * 2);
   });
 
   it("ignores repeated checks and items that don't exist", () => {
-    const game = new Game([makeList("a", 5)], []);
+    const game = newGame([makeList("a", 5)], []);
     game.checkItem(0);
     expect(game.checkItem(0)).toBe(false);
     expect(game.checkItem(5)).toBe(false);
@@ -43,7 +73,7 @@ it("reports every change in points separately", () => {
     cost: 3,
     pointsPerCheck: 1,
   };
-  const game = new Game([makeList("a", 2)], [upgrade]);
+  const game = newGame([makeList("a", 2)], [upgrade]);
   const changes: number[] = [];
   game.onPointsChange = (amount) => changes.push(amount);
 
@@ -56,7 +86,7 @@ it("reports every change in points separately", () => {
 
 describe("list rotation", () => {
   it("replaces a list only once it is complete and its exit time has passed", () => {
-    const game = new Game([makeList("a", 2), makeList("b", 2)], []);
+    const game = newGame([makeList("a", 2), makeList("b", 2)], []);
     const first = game.state.list;
     game.tick(LIST_EXIT_MS * 2);
     expect(game.state.list).toBe(first);
@@ -68,11 +98,11 @@ describe("list rotation", () => {
 
     game.tick(1);
     expect(game.state.list.contentId).not.toBe(first.contentId);
-    expect(game.state.list.items.every(({ checked }) => !checked)).toBe(true);
+    expect(currentItems(game.state.list).every(({ boxes }) => !boxes[0])).toBe(true);
   });
 
   it("shows every list once per round and never the same one twice in a row", () => {
-    const game = new Game(LISTS, []);
+    const game = newGame(LISTS, [], undefined, Math.random);
     const seen: string[] = [];
     for (let i = 0; i < LISTS.length * 50; i++) {
       seen.push(game.state.list.contentId);
@@ -86,11 +116,122 @@ describe("list rotation", () => {
   });
 
   it("deals the same content as a new list when there is only one", () => {
-    const game = new Game([makeList("a", 1)], []);
+    const game = newGame([makeList("a", 1)], []);
     const { serial } = game.state.list;
     completeList(game);
     game.tick(LIST_EXIT_MS);
     expect(game.state.list).toMatchObject({ contentId: "a", serial: serial + 1 });
+  });
+});
+
+describe("pages", () => {
+  const long = { ...makeList("a", 2), pages: [["1", "2"], ["3"], ["4"]] };
+  const start = (points: number, random: Random) => {
+    const game = newGame([long], [], undefined, random);
+    game.state.list.exitMsLeft = 0;
+    const saved = { ...game.state, points };
+    const resumed = newGame([long], [], saved, random);
+    resumed.tick(1); // Deals a new list with those points.
+    return resumed;
+  };
+
+  it.each([
+    [0, 1],
+    [99, 1],
+    [100, 2],
+    [499, 2],
+    [500, 3],
+  ])("with %i points earned, lists have up to %i", (points, pages) => {
+    expect(start(points, hardest).state.list.pages).toHaveLength(pages);
+    expect(start(points, plain).state.list.pages).toHaveLength(1);
+  });
+
+  it("are shown in order, with the bonus only after the last one", () => {
+    const game = start(0, plain);
+    const list = {
+      ...game.state.list,
+      pages: long.pages.map((page) => page.map((text) => ({ text, boxes: [false], trap: false }))),
+    };
+    const playing = newGame([long], [], { ...game.state, points: 0, list });
+    const changes: number[] = [];
+    playing.onPointsChange = (amount) => changes.push(amount);
+
+    completePage(playing);
+    expect(playing.checkItem(0)).toBe(false);
+    playing.tick(LIST_EXIT_MS);
+    expect(playing.state.list).toMatchObject({ page: 1, serial: list.serial, exitMsLeft: null });
+    completePage(playing);
+    playing.tick(LIST_EXIT_MS);
+    completePage(playing);
+    expect(changes).toEqual([1, 1, 1, 1, 12]); // 4 items on 3 pages.
+    playing.tick(LIST_EXIT_MS);
+    expect(playing.state.list).toMatchObject({ page: 0, serial: list.serial + 1 });
+  });
+});
+
+describe("traps and items with several boxes", () => {
+  const makeHard = () => newGame([makeList("a", 4)], [], undefined, hardest);
+
+  it("adds a trap that isn't needed to complete the list, but counts for its bonus", () => {
+    const game = makeHard();
+    expect(currentItems(game.state.list).map(({ trap }) => trap)).toEqual([
+      true,
+      false,
+      false,
+      false,
+      false,
+    ]);
+    expect(completionBonus(game.state.list)).toBe(5);
+    completeList(game);
+    expect(game.state.points).toBe(4 + 5);
+    expect(game.checkItem(0), "the trap of a completed list").toBe(false);
+  });
+
+  it("takes 2 points for a trap, but never more than there are", () => {
+    const game = makeHard();
+    const changes: number[] = [];
+    game.onPointsChange = (amount) => changes.push(amount);
+    expect(game.checkItem(0)).toBe(true);
+    expect(game.checkItem(0)).toBe(false);
+    expect(changes).toEqual([]);
+
+    const richer = newGame([makeList("a", 4)], [], { ...makeHard().state, points: 3 });
+    richer.checkItem(0);
+    expect(richer.state.points).toBe(1);
+    const poorer = newGame([makeList("a", 4)], [], { ...makeHard().state, points: 1 });
+    poorer.checkItem(0);
+    expect(poorer.state.points).toBe(0);
+  });
+
+  it("only gives points for the last box of an item, in any order", () => {
+    const game = makeHard();
+    expect(currentItems(game.state.list)[1]?.boxes).toHaveLength(3);
+    expect(game.checkItem(1, 2)).toBe(true);
+    expect(game.checkItem(1, 2)).toBe(false);
+    expect(game.checkItem(1, 3)).toBe(false);
+    game.checkItem(1);
+    expect(game.state.points).toBe(0);
+    game.checkItem(1);
+    expect(currentItems(game.state.list)[1]?.boxes).toEqual([true, true, true]);
+    expect(game.state.points).toBe(1);
+  });
+
+  it("appear about as often as intended", () => {
+    const game = newGame(LISTS, [], undefined, Math.random);
+    const rounds = 4000;
+    let traps = 0;
+    let items = 0;
+    let multiBox = 0;
+    for (let i = 0; i < rounds; i++) {
+      const all = game.state.list.pages.flat();
+      traps += all.filter(({ trap }) => trap).length;
+      items += all.filter(({ trap }) => !trap).length;
+      multiBox += all.filter(({ boxes }) => boxes.length > 1).length;
+      completeList(game);
+      game.tick(LIST_EXIT_MS);
+    }
+    expect(traps / rounds).toBeCloseTo(0.25, 1);
+    expect(multiBox / items).toBeCloseTo(0.1, 1);
   });
 });
 
@@ -105,7 +246,7 @@ describe("upgrades", () => {
   });
   const root = makeUpgrade("root", null);
   const child = makeUpgrade("child", "root");
-  const makeGame = () => new Game([makeList("a", 9)], [root, child]);
+  const makeGame = () => newGame([makeList("a", 9)], [root, child]);
 
   it("costs points and increases the points of later checks", () => {
     const game = makeGame();
@@ -154,7 +295,7 @@ it("replaces completed lists sooner once the upgrade for it is bought", () => {
     pointsPerCheck: 0,
     ability: "faster-lists",
   };
-  const game = new Game([makeList("a", 2)], [upgrade]);
+  const game = newGame([makeList("a", 2)], [upgrade]);
   const first = game.state.list;
   game.checkItem(0);
   game.buyUpgrade("u");
@@ -166,7 +307,7 @@ it("replaces completed lists sooner once the upgrade for it is bought", () => {
 });
 
 it("gives upgrades for free in that mode, but still in order", () => {
-  const game = new Game(LISTS, UPGRADES);
+  const game = newGame(LISTS, UPGRADES);
   const changes: number[] = [];
   game.onPointsChange = (amount) => changes.push(amount);
   game.freeUpgrades = true;
@@ -182,14 +323,14 @@ describe("saving", () => {
   const saveAndLoad = (game: Game) => JSON.parse(JSON.stringify(game.state));
 
   it("resumes exactly where it was saved, also while a list is leaving", () => {
-    const game = new Game(lists, []);
+    const game = newGame(lists, []);
     game.checkItem(1);
     expect(isGameState(saveAndLoad(game))).toBe(true);
     game.checkItem(0);
     const saved = saveAndLoad(game);
     expect(isGameState(saved)).toBe(true);
 
-    const resumed = new Game(lists, [], saved);
+    const resumed = newGame(lists, [], saved);
     expect(resumed.state).toEqual(game.state);
     resumed.tick(LIST_EXIT_MS);
     game.tick(LIST_EXIT_MS);
@@ -197,16 +338,33 @@ describe("saving", () => {
   });
 
   it("skips saved lists that no longer exist", () => {
-    const saved = saveAndLoad(new Game(lists, []));
-    const game = new Game([makeList("new", 2)], [], saved);
+    const saved = saveAndLoad(newGame(lists, []));
+    const game = newGame([makeList("new", 2)], [], saved);
     completeList(game);
     game.tick(LIST_EXIT_MS);
     expect(game.state.list.contentId).toBe("new");
   });
 
+  it("resumes games saved before lists had pages", () => {
+    const { pages, page, ...list } = saveAndLoad(newGame(lists, [])).list;
+    const items = [
+      { text: "x", checked: true },
+      { text: "y", checked: false },
+    ];
+    const old = { points: 1, upgrades: [], queue: [], list: { ...list, items } };
+    expect(isGameState(old)).toBe(false);
+    const saved = migrateSave(old);
+    if (!isGameState(saved)) throw new Error("Rejected");
+
+    const game = newGame(lists, [], saved);
+    expect(game.checkItem(0)).toBe(false);
+    game.checkItem(1);
+    expect(game.state.points).toBe(4);
+  });
+
   it("rejects data that can't be resumed", () => {
-    const saved = saveAndLoad(new Game(lists, []));
-    const stuck = { ...saved.list, items: [{ text: "", checked: true }] };
+    const saved = saveAndLoad(newGame(lists, []));
+    const stuck = { ...saved.list, pages: [[{ text: "", boxes: [true], trap: false }]] };
     for (const bad of [
       null,
       [],
@@ -215,7 +373,9 @@ describe("saving", () => {
       { ...saved, points: -1 },
       { ...saved, upgrades: [1] },
       { ...saved, queue: undefined },
-      { ...saved, list: { ...saved.list, items: [] } },
+      { ...saved, list: { ...saved.list, pages: [] } },
+      { ...saved, list: { ...saved.list, pages: [[]] } },
+      { ...saved, list: { ...saved.list, page: 1 } },
       { ...saved, list: stuck },
     ]) {
       expect(isGameState(bad), JSON.stringify(bad)).toBe(false);
@@ -223,13 +383,13 @@ describe("saving", () => {
   });
 
   it("starts over with a new list when reset", () => {
-    const game = new Game(lists, []);
+    const game = newGame(lists, []);
     const { serial } = game.state.list;
     completeList(game);
     game.reset();
     expect(game.state).toMatchObject({ points: 0, upgrades: [], list: { exitMsLeft: null } });
     expect(game.state.list.serial).toBeGreaterThan(serial);
-    expect(game.state.list.items.some(({ checked }) => checked)).toBe(false);
+    expect(currentItems(game.state.list).some(({ boxes }) => boxes[0])).toBe(false);
   });
 });
 
@@ -242,7 +402,13 @@ it("has one central upgrade, and every other one listed after its parent", () =>
   });
 });
 
+it("has 10 different traps", () => {
+  expect(new Set(TRAPS).size).toBe(10);
+});
+
 it("has unique ids and no empty lists in the content", () => {
   expect(new Set(LISTS.map(({ id }) => id)).size).toBe(LISTS.length);
-  expect(LISTS.every(({ items }) => items.length > 0)).toBe(true);
+  expect(
+    LISTS.every(({ pages }) => pages.length > 0 && pages.every((page) => page.length > 0))
+  ).toBe(true);
 });

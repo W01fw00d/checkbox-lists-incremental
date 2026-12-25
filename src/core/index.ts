@@ -1,7 +1,9 @@
-export { Game } from "./game";
+export { Game, type GameContent } from "./game";
 export {
   completionBonus,
+  currentItems,
   FAST_LIST_EXIT_MS,
+  isChecked,
   LIST_EXIT_MS,
   listExitMs,
   ownedAbilities,
@@ -9,5 +11,5 @@ export {
   upgradeStatus,
   type UpgradeStatus,
 } from "./rules";
-export { isGameState } from "./saved-state";
+export { isGameState, migrateSave } from "./saved-state";
 export type { ActiveList, GameState } from "./state";

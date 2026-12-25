@@ -20,6 +20,11 @@
   gap: 1rem;
 }
 
+.pages {
+  color: var(--faded);
+  white-space: nowrap;
+}
+
 .reward {
   flex: none;
   color: var(--gain);
@@ -73,13 +78,22 @@
   outline-offset: 2px;
 }
 
-.card label:has(:checked) {
+.card label.done {
   color: var(--faded);
   text-decoration: line-through;
 }
 
+.card label.sprung input {
+  accent-color: var(--loss);
+}
+
+/* Boxes of the same item sit closer together. */
+.card input + input {
+  margin-left: -0.375rem;
+}
+
 /* Stops the browser from shading the checkbox on hover and press. */
-.card label:has(:checked),
+.card label.done,
 .card input:checked {
   pointer-events: none;
 }

@@ -1,1 +1,1 @@
-export { setUpOptions } from "./options";
+export { createOptions, type OptionsHandlers } from "./options";

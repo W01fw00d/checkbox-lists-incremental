@@ -7,15 +7,14 @@ import { trapFocus } from "../focus-trap";
 import { createListCard, type ListCard, type ListHandlers } from "../list-card";
 import { createMice, type Mice } from "../mice";
 import { setUpNavigation } from "../navigation";
-import { setUpOptions } from "../options";
+import { createOptions, type OptionsHandlers } from "../options";
 import { createQuotes } from "../quotes";
 import { createShop } from "../shop";
 import { createStats } from "../stats";
 import "./view.css";
 
-export interface ViewHandlers extends ListHandlers {
+export interface ViewHandlers extends ListHandlers, OptionsHandlers {
   readonly onBuy: (upgradeId: string) => void;
-  readonly onDeleteSave: () => void;
   readonly onFreeUpgradesChange: (free: boolean) => void;
 }
 
@@ -43,7 +42,7 @@ export function createView(
   const shopNoticeEl = getElement("shop-notice");
   trapFocus(getElement("game"));
   setUpNavigation();
-  setUpOptions(handlers.onDeleteSave);
+  const updateOptions = createOptions(handlers);
   if (debug) setUpDevOptions(handlers.onFreeUpgradesChange);
   const updateShop = createShop(upgrades, handlers.onBuy);
   const updateStats = createStats(upgrades);
@@ -77,7 +76,8 @@ export function createView(
       shownPage = list.page;
     }
     const quoteSaved = list.quote !== null && state.quotes.includes(list.quote.id);
-    card.update(list, ownedAbilities(state, upgrades), quoteSaved);
+    const abilities = ownedAbilities(state, upgrades);
+    card.update(list, abilities, quoteSaved);
     mice.update(state.mice, card.getTarget);
     updateShop(state, freeUpgrades);
     const canBuy = canBuyUpgrade(state, upgrades, freeUpgrades);
@@ -87,6 +87,7 @@ export function createView(
       shopNoticeEl.textContent = canBuy ? "An upgrade can be bought" : "";
     }
     updateStats(state);
+    updateOptions(state, abilities);
     updateQuotes(state);
     achievementsPage.update(state);
   };

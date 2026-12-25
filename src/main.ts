@@ -30,6 +30,11 @@ const view = createView(content, debug, {
   onEdit: (index, text) => act(() => game.fixTypo(index, text)),
   onSaveQuote: () => act(() => game.saveQuote()),
   onBuy: (upgradeId) => act(() => game.buyUpgrade(upgradeId)),
+  onMiceLeaveTyposChange: (leave) => {
+    game.setMiceLeaveTypos(leave);
+    saveGame(game.state);
+    render();
+  },
   onDeleteSave: () => {
     deleteSave();
     game.reset();

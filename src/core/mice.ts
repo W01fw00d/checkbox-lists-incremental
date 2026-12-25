@@ -13,7 +13,7 @@ export function isMouseTarget(
   const item = currentItems(state.list)[target];
   if (!item || isChecked(item)) return false;
   if (item.trap && abilities.has("clever-mice")) return false;
-  return item.typo === null || !abilities.has("careful-mice");
+  return item.typo === null || !abilities.has("careful-mice") || !state.miceLeaveTypos;
 }
 
 /** What a mouse goes for next, or null if there is nothing for it to do. */

@@ -433,6 +433,7 @@ describe("saving", () => {
       { ...saved, list: { ...saved.list, page: 1 } },
       { ...saved, list: stuck },
       { ...saved, mice: [{ target: "0", movedMs: 0 }] },
+      { ...saved, miceLeaveTypos: undefined },
       { ...saved, quotes: undefined },
       { ...saved, counters: { checks: "1" } },
       { ...saved, list: { ...saved.list, quote: {} } },

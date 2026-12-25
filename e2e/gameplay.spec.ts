@@ -7,7 +7,7 @@ test("starts at 0 points with an unchecked list that shows its bonus", async ({ 
 
   await expect(game.points).toHaveText("0");
   await expect(game.checkboxes).toHaveCount(5);
-  await expect(game.page.locator("input:checked")).toHaveCount(0);
+  await expect(game.card.locator("input:checked")).toHaveCount(0);
   await expect(game.title).toContainText("(+5 pts)");
   expect(LISTS.map(({ title }) => title)).toContain(await game.listTitle());
 });
@@ -74,7 +74,7 @@ test("gives the bonus and replaces a completed list, in real time", async ({ gam
   await expect(game.points).toHaveText("10");
   await expect(game.title).not.toContainText(firstTitle);
   await expect(game.checkboxes).toHaveCount(5);
-  await expect(game.page.locator("input:checked")).toHaveCount(0);
+  await expect(game.card.locator("input:checked")).toHaveCount(0);
   await expect(game.points).toHaveText("10");
 });
 

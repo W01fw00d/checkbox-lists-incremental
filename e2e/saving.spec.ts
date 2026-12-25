@@ -27,7 +27,7 @@ test("checks and purchases are still there after a reload", async ({ game }) => 
   await expect(game.points).toHaveText("2");
   await expect(game.title).toContainText(title);
   await expect(game.checkboxes.nth(2)).toBeChecked();
-  await expect(game.page.locator("input:checked")).toHaveCount(1);
+  await expect(game.card.locator("input:checked")).toHaveCount(1);
 });
 
 test("starts a new game when the saved data is damaged", async ({ game }) => {
@@ -90,7 +90,7 @@ test("confirming the dialog deletes everything", async ({ game }, testInfo) => {
     await game.shopButton.click();
     await expect(game.upgrades).toHaveCount(1);
     await game.listsButton.click();
-    await expect(game.page.locator("input:checked")).toHaveCount(0);
+    await expect(game.card.locator("input:checked")).toHaveCount(0);
   };
   await expectNewGame();
   await game.page.reload();

@@ -54,6 +54,8 @@ export interface GameState {
   /** Ids of the upgrades bought so far. */
   upgrades: string[];
   mice: Mouse[];
+  /** An option of the player, for once the upgrade that lets mice leave typos is bought. */
+  miceLeaveTypos: boolean;
   /** Ids of the quotes saved so far. */
   quotes: string[];
   /** Missing counters are at 0. */

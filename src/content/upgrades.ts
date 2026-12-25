@@ -260,7 +260,7 @@ export const UPGRADES: readonly UpgradeContent[] = [
   {
     id: "careful-mice",
     title: "Mouse etiquette",
-    description: "The mice leave the items with typos to you.",
+    description: "The mice leave the items with typos to you, unless you change it in the options.",
     cost: 350,
     parentId: "mouse",
     alsoNeeds: "fix-typos",

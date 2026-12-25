@@ -32,8 +32,8 @@ export class GamePage {
     return [this.listsButton, this.shopButton, this.statsButton, this.optionsButton];
   }
 
-  async open(): Promise<void> {
-    await this.page.goto("/");
+  async open(path = "/"): Promise<void> {
+    await this.page.goto(path);
     await expect(this.card).toBeVisible();
   }
 

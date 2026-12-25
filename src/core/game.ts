@@ -1,12 +1,21 @@
 import type { ListContent, UpgradeContent } from "../content";
 import { dealQueue, type Random } from "./deck";
-import { completionBonus, LIST_EXIT_MS, pointsPerCheck, upgradeStatus } from "./rules";
+import {
+  completionBonus,
+  listExitMs,
+  ownedAbilities,
+  pointsPerCheck,
+  upgradeStatus,
+} from "./rules";
 import type { ActiveList, GameState } from "./state";
 
 /** Owns the game state. The state only changes through checkItem, buyUpgrade, reset and tick. */
 export class Game {
   /** Called with every separate change in points: positive when earned, negative when spent. */
   onPointsChange: (amount: number) => void = () => {};
+
+  /** For testing by hand: upgrades cost nothing. Not part of the state, so it is never saved. */
+  freeUpgrades = false;
 
   #state: GameState;
   readonly #lists: ReadonlyMap<string, ListContent>;
@@ -49,7 +58,7 @@ export class Game {
 
     if (list.items.every(({ checked }) => checked)) {
       this.#changePoints(completionBonus(list));
-      list.exitMsLeft = LIST_EXIT_MS;
+      list.exitMsLeft = listExitMs(ownedAbilities(this.#state, this.#upgrades.values()));
     }
     return true;
   }
@@ -57,9 +66,11 @@ export class Game {
   /** Buys an upgrade. Returns false and changes nothing if it can't be bought now. */
   buyUpgrade(id: string): boolean {
     const upgrade = this.#upgrades.get(id);
-    if (!upgrade || upgradeStatus(upgrade, this.#state) !== "affordable") return false;
+    if (!upgrade || upgradeStatus(upgrade, this.#state, this.freeUpgrades) !== "affordable") {
+      return false;
+    }
 
-    this.#changePoints(-upgrade.cost);
+    if (!this.freeUpgrades) this.#changePoints(-upgrade.cost);
     this.#state.upgrades.push(id);
     return true;
   }

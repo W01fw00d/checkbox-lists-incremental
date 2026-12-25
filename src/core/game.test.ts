@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { LISTS, UPGRADES, type ListContent, type UpgradeContent } from "../content";
 import { Game } from "./game";
-import { LIST_EXIT_MS, upgradeStatus } from "./rules";
+import { FAST_LIST_EXIT_MS, LIST_EXIT_MS, upgradeStatus } from "./rules";
 import { isGameState } from "./saved-state";
 
 const makeList = (id: string, size: number): ListContent => ({
@@ -142,6 +142,39 @@ describe("upgrades", () => {
     expect(upgradeStatus(root, game.state)).toBe("owned");
     expect(upgradeStatus(child, game.state)).toBe("unaffordable");
   });
+});
+
+it("replaces completed lists sooner once the upgrade for it is bought", () => {
+  const upgrade: UpgradeContent = {
+    id: "u",
+    parentId: null,
+    title: "",
+    description: "",
+    cost: 1,
+    pointsPerCheck: 0,
+    ability: "faster-lists",
+  };
+  const game = new Game([makeList("a", 2)], [upgrade]);
+  const first = game.state.list;
+  game.checkItem(0);
+  game.buyUpgrade("u");
+  game.checkItem(1);
+  game.tick(FAST_LIST_EXIT_MS - 1);
+  expect(game.state.list).toBe(first);
+  game.tick(1);
+  expect(game.state.list).not.toBe(first);
+});
+
+it("gives upgrades for free in that mode, but still in order", () => {
+  const game = new Game(LISTS, UPGRADES);
+  const changes: number[] = [];
+  game.onPointsChange = (amount) => changes.push(amount);
+  game.freeUpgrades = true;
+
+  expect(game.buyUpgrade("strong-coffee")).toBe(false);
+  for (const { id } of UPGRADES) expect(game.buyUpgrade(id), id).toBe(true);
+  expect(game.state.points).toBe(0);
+  expect(changes).toEqual([]);
 });
 
 describe("saving", () => {

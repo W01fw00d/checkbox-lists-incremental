@@ -1,7 +1,10 @@
 export { Game } from "./game";
 export {
   completionBonus,
+  FAST_LIST_EXIT_MS,
   LIST_EXIT_MS,
+  listExitMs,
+  ownedAbilities,
   pointsPerCheck,
   upgradeStatus,
   type UpgradeStatus,

@@ -12,14 +12,15 @@ test("starts at 0 points with an unchecked list that shows its bonus", async ({ 
   expect(LISTS.map(({ title }) => title)).toContain(await game.listTitle());
 });
 
-test("gives a point for clicking a checkbox or its text", async ({ game }) => {
+test("gives a point for clicking a checkbox, but not its text", async ({ game }) => {
   await game.open();
 
   await game.checkboxes.nth(0).click();
   await expect(game.points).toHaveText("1");
-  await game.card.locator("label span").nth(1).click();
-  await expect(game.checkboxes.nth(1)).toBeChecked();
-  await expect(game.points).toHaveText("2");
+  // Forced because Playwright refuses to click what ignores the mouse.
+  await game.card.locator("label span").nth(1).click({ force: true });
+  await expect(game.checkboxes.nth(1)).not.toBeChecked();
+  await expect(game.points).toHaveText("1");
 });
 
 test("doesn't uncheck a box or give points for it again", async ({ game }) => {

@@ -30,6 +30,13 @@
           <p>Your progress is saved in this browser after every check and purchase.</p>
           <button id="delete-save" class="button danger" type="button">Delete saved data</button>
         </section>
+
+        <section id="dev-options" aria-label="Dev options" hidden>
+          <label class="switch">
+            <input id="free-upgrades" type="checkbox" role="switch" autocomplete="off" />
+            All upgrades are free
+          </label>
+        </section>
       </main>
 
       <nav class="sidebar" aria-label="Views">
@@ -55,6 +62,17 @@
             <path d="M3 7h9M18 7h3M3 17h3M12 17h9" />
             <circle cx="15" cy="7" r="3" />
             <circle cx="9" cy="17" r="3" />
+          </svg>
+        </button>
+        <button
+          id="show-dev-options"
+          type="button"
+          aria-label="Dev options"
+          title="Dev options"
+          hidden
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M8 6l-6 6 6 6M16 6l6 6-6 6" />
           </svg>
         </button>
       </nav>

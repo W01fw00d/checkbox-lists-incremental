@@ -1,4 +1,4 @@
-import type { UpgradeContent } from "../../content";
+import type { Ability, UpgradeContent } from "../../content";
 import { upgradeStatus, type GameState, type UpgradeStatus } from "../../core";
 import { formatNumber, getElement } from "../dom";
 import { layoutTree } from "./tree-layout";
@@ -6,11 +6,17 @@ import "./shop.css";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 
+const ABILITIES: Record<Ability, { readonly symbol: string; readonly label: string }> = {
+  "clickable-rows": { symbol: "↔", label: "whole rows can be clicked" },
+  "bigger-checkboxes": { symbol: "☐", label: "bigger checkboxes" },
+  "faster-lists": { symbol: "»", label: "completed lists disappear faster" },
+};
+
 /** Draws the upgrade tree. Returns a function that updates it to match the state. */
 export function createShop(
   upgrades: readonly UpgradeContent[],
   onBuy: (id: string) => void
-): (state: Readonly<GameState>) => void {
+): (state: Readonly<GameState>, freeUpgrades: boolean) => void {
   const treeEl = getElement("shop-tree");
   const detailsEl = getElement("shop-details");
   const positions = layoutTree(upgrades);
@@ -30,7 +36,10 @@ export function createShop(
 
     const gain = document.createElement("span");
     gain.className = "upgrade-gain";
-    gain.textContent = `+${upgrade.pointsPerCheck}`;
+    const { symbol, label } = upgrade.ability
+      ? ABILITIES[upgrade.ability]
+      : { symbol: `+${upgrade.pointsPerCheck}`, label: `+${upgrade.pointsPerCheck} per checkbox` };
+    gain.textContent = symbol;
     const cost = document.createElement("span");
     cost.className = "upgrade-cost";
     button.append(gain, cost);
@@ -49,7 +58,15 @@ export function createShop(
       line.setAttribute("y2", String(y));
       linesEl.append(line);
     }
-    return { upgrade, button, cost, line, status: undefined as UpgradeStatus | undefined };
+    return {
+      upgrade,
+      button,
+      cost,
+      line,
+      label,
+      status: undefined as UpgradeStatus | undefined,
+      free: false,
+    };
   });
 
   function showDetails(upgrade: UpgradeContent): void {
@@ -60,23 +77,21 @@ export function createShop(
     detailsEl.replaceChildren(title, description);
   }
 
-  return (state) => {
+  return (state, freeUpgrades) => {
     for (const node of nodes) {
-      const { upgrade, button, cost, line } = node;
-      const status = upgradeStatus(upgrade, state);
-      if (status === node.status) continue;
+      const { upgrade, button, cost, line, label } = node;
+      const status = upgradeStatus(upgrade, state, freeUpgrades);
+      if (status === node.status && freeUpgrades === node.free) continue;
       node.status = status;
+      node.free = freeUpgrades;
 
-      const price = `${formatNumber(upgrade.cost)} pts`;
+      const price = freeUpgrades ? "Free" : `${formatNumber(upgrade.cost)} pts`;
       cost.textContent = status === "owned" ? "Owned" : price;
       button.hidden = status === "hidden";
       button.dataset.status = status;
       // Not `disabled`, so its details can still be read with the keyboard.
       button.setAttribute("aria-disabled", String(status !== "affordable"));
-      button.setAttribute(
-        "aria-label",
-        `${upgrade.title}: +${upgrade.pointsPerCheck} per checkbox, ${cost.textContent}`
-      );
+      button.setAttribute("aria-label", `${upgrade.title}: ${label}, ${cost.textContent}`);
       line?.classList.toggle("hidden", status === "hidden");
     }
   };

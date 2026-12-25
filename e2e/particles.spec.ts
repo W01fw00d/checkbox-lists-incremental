@@ -52,8 +52,8 @@ test("particles appear next to the cursor, or the focused box for the keyboard",
     expect(Math.abs(box.y + box.height / 2 - y), "vertical distance").toBeLessThan(40);
   };
 
-  const text = (await game.card.locator("label").first().boundingBox())!;
-  const cursor = { x: text.x + text.width - 20, y: text.y + 10 };
+  const box = (await game.checkboxes.first().boundingBox())!;
+  const cursor = { x: box.x + box.width - 4, y: box.y + 4 };
   await game.page.mouse.click(cursor.x, cursor.y);
   await expectNear(cursor.x, cursor.y);
   await finishParticles(game);

@@ -1,5 +1,6 @@
 import type { UpgradeContent } from "../../content";
-import type { GameState } from "../../core";
+import { ownedAbilities, type GameState } from "../../core";
+import { setUpDevOptions } from "../dev-options";
 import { formatNumber, getElement } from "../dom";
 import { trapFocus } from "../focus-trap";
 import { createListCard, type CheckHandler, type ListCard } from "../list-card";
@@ -13,18 +14,24 @@ export interface ViewHandlers {
   readonly onCheck: CheckHandler;
   readonly onBuy: (upgradeId: string) => void;
   readonly onDeleteSave: () => void;
+  readonly onFreeUpgradesChange: (free: boolean) => void;
 }
 
-/** Returns a function that makes the page match the state. It is cheap enough to call every frame. */
+/**
+ * Returns a function that makes the page match the state. It is cheap enough to call every frame.
+ * Debug mode adds a page with tools for testing by hand.
+ */
 export function createView(
   upgrades: readonly UpgradeContent[],
-  { onCheck, onBuy, onDeleteSave }: ViewHandlers
-): (state: Readonly<GameState>) => void {
+  debug: boolean,
+  { onCheck, onBuy, onDeleteSave, onFreeUpgradesChange }: ViewHandlers
+): (state: Readonly<GameState>, freeUpgrades: boolean) => void {
   const pointsEl = getElement("points");
   const slotEl = getElement("list-slot");
   trapFocus(getElement("game"));
   setUpNavigation();
   setUpOptions(onDeleteSave);
+  if (debug) setUpDevOptions(onFreeUpgradesChange);
   const updateShop = createShop(upgrades, onBuy);
   const updateStats = createStats(upgrades);
 
@@ -32,7 +39,7 @@ export function createView(
   let shownSerial: number | undefined;
   let card: ListCard | undefined;
 
-  return (state) => {
+  return (state, freeUpgrades) => {
     const { points, list } = state;
     if (points !== shownPoints) {
       pointsEl.textContent = formatNumber(points);
@@ -47,8 +54,8 @@ export function createView(
       if (hadFocus) card.focus();
       shownSerial = list.serial;
     }
-    card.update(list);
-    updateShop(state);
+    card.update(list, ownedAbilities(state, upgrades));
+    updateShop(state, freeUpgrades);
     updateStats(state);
   };
 }

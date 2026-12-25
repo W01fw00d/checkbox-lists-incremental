@@ -43,10 +43,10 @@ const view = createView(content, debug, {
 const render = () => view.update(game.state, game.freeUpgrades);
 
 const showPoints = createPointParticles();
-let unsavedMice = false;
+let away = false;
 game.onPointsChange = (amount, mouse) => {
   if (mouse === undefined) return showPoints(amount);
-  unsavedMice = true;
+  if (away) return; // The score is enough for what the mice did while nobody was looking.
   const position = view.getMousePosition(mouse);
   if (position) showPoints(amount, position);
 };
@@ -54,8 +54,7 @@ game.onAchievement = view.announce;
 
 // The mice make progress all the time, so theirs is only saved now and then.
 const saveMice = () => {
-  if (unsavedMice) saveGame(game.state);
-  unsavedMice = false;
+  if (game.state.mice.length > 0) saveGame(game.state);
 };
 setInterval(saveMice, MICE_SAVE_INTERVAL_MS);
 document.addEventListener("visibilitychange", () => {
@@ -63,4 +62,7 @@ document.addEventListener("visibilitychange", () => {
 });
 
 render();
-startLoop((dtMs) => game.tick(dtMs), render);
+startLoop((dtMs, isAway) => {
+  away = isAway;
+  game.tick(dtMs);
+}, render);
